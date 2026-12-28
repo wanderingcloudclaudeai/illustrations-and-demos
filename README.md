@@ -1,6 +1,6 @@
 # Illustrations and demos
 
-Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on planning tools from real network-engineering projects.
+Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects and working out household energy costs.
 
 Site: https://wanderingcloudclaudeai.github.io/illustrations-and-demos/
 
@@ -10,6 +10,7 @@ Site: https://wanderingcloudclaudeai.github.io/illustrations-and-demos/
 |---|---|---|---|
 | Meteor shower orbits | Earth's orbit and the 12 debris streams behind the main annual meteor showers | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/meteor-shower-orbits/) | [v1.0.0](archive/meteor-shower-orbits/meteor-shower-orbits_2026-12-28T09-12-00_v1.0.0.html) |
 | UniFi SD-WAN and overlay VPN bill of materials | Costed parts list and bundles for linking two sites behind Starlink CGNAT (UniFi, Raspberry Pi, Banana Pi, Tailscale/ZeroTier), with IoT Wi-Fi at the remote site | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/unifi-sdwan-bom/) | [v1.1.0](archive/unifi-sdwan-bom/unifi-sdwan-bom_2026-12-19T09-18-00_v1.1.0.html) (also [v1.0.0](archive/unifi-sdwan-bom/unifi-sdwan-bom_2026-12-18T22-45-00_v1.0.0.html)) |
+| T&TEC bill by tariff and number of meters | Compare a Trinidad and Tobago electricity bill on residential, commercial and industrial rates, before and after the January 2027 surcharge, on 1 to 20 meters | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/ttec-bill-comparison/) | [v1.2.0](archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-28T09-27-05_v1.2.0.html) (also [v1.0.0](archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-23T05-37-06_v1.0.0.html), [v1.1.0](archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-23T05-43-36_v1.1.0.html)) |
 
 ## Layout
 

@@ -2,11 +2,12 @@
 <!-- ======================================================================
   File    : index.html (site home page and table of contents)
   Author  : Claude, for Wandering Cloud
-  Version : 1.1.0
-  START   : 2026-12-28T09:25:00-04:00
+  Version : 1.2.0
+  START   : 2026-12-28T09:27:05-04:00
   History :
     1.0.0  2026-12-28T09:13:47-04:00  First release: purpose, contents, Meteor shower orbits
     1.1.0  2026-12-28T09:25:00-04:00  Added UniFi SD-WAN + overlay VPN bill of materials; purpose now covers network-planning tools
+    1.2.0  2026-12-28T09:27:05-04:00  Added T&TEC bill comparison; purpose now covers household energy costs
   To add a project: copy one <article> block and add one line to the <ol>.
 ====================================================================== -->
 <html lang="en">
@@ -14,7 +15,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Illustrations and demos</title>
-<meta name="description" content="Interactive illustrations, demos and planning tools by Wandering Cloud that make scientific, technical and network-engineering ideas easier to see and work with.">
+<meta name="description" content="Interactive illustrations, demos and planning tools by Wandering Cloud covering science, network engineering and household energy costs.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap">
 <style>
 /* Colours for light and dark */
@@ -47,7 +48,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
 <!-- Purpose of the site -->
 <header>
   <h1>Illustrations and demos</h1>
-  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on planning tools from real network-engineering projects. Each one runs in your browser, with nothing to install.</p>
+  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects and working out household energy costs. Each one runs in your browser, with nothing to install.</p>
 </header>
 <main>
   <!-- Table of contents: one line per project -->
@@ -56,6 +57,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
     <ol>
       <li><a href="#meteor-shower-orbits">Meteor shower orbits</a>: Earth’s orbit and the 12 debris streams behind the main annual meteor showers</li>
       <li><a href="#unifi-sdwan-bom">UniFi SD-WAN and overlay VPN bill of materials</a>: costed parts list and bundles for linking two sites behind Starlink CGNAT, with an IoT Wi-Fi network at the remote site</li>
+      <li><a href="#ttec-bill-comparison">T&amp;TEC bill by tariff and number of meters</a>: compare a Trinidad and Tobago electricity bill on residential, commercial and industrial rates, before and after the January 2027 surcharge, on 1 to 20 meters</li>
     </ol>
   </nav>
   <!-- Project: Meteor shower orbits -->
@@ -80,10 +82,21 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
       <p class="meta">Version 1.1.0, 19 December 2026<br>Archive: <a href="archive/unifi-sdwan-bom/unifi-sdwan-bom_2026-12-18T22-45-00_v1.0.0.html">v1.0.0</a> · <a href="archive/unifi-sdwan-bom/unifi-sdwan-bom_2026-12-19T09-18-00_v1.1.0.html">v1.1.0</a></p>
     </div>
   </article>
+  <!-- Project: T&TEC bill by tariff and number of meters -->
+  <article id="ttec-bill-comparison">
+    <a href="ttec-bill-comparison/"><img src="ttec-bill-comparison/preview.jpg" width="938" height="646" alt="Bill calculator with sliders for kWh and number of meters, four tariff totals and a line chart of bill against meters"></a>
+    <div>
+      <h3>T&amp;TEC bill by tariff and number of meters</h3>
+      <p>A calculator for two-month electricity bills in Trinidad and Tobago. Move one slider for consumption, up to 8,000 kWh, and another for the number of meters, from 1 to 20, to compare the current residential rate, the residential rate with the Renewable Energy Surcharge from 1 January 2027, Commercial B and Industrial D1.</p>
+      <p>It opens on a real 3,187 kWh apartment bill. You can share the load evenly or use the cheapest split, and see every meter count in a chart and table. It is an independent estimate, not a T&amp;TEC service.</p>
+      <a class="open" href="ttec-bill-comparison/">Open the calculator</a>
+      <p class="meta">Version 1.2.0, 28 December 2026<br>Archive: <a href="archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-23T05-37-06_v1.0.0.html">v1.0.0</a> · <a href="archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-23T05-43-36_v1.1.0.html">v1.1.0</a> · <a href="archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-28T09-27-05_v1.2.0.html">v1.2.0</a></p>
+    </div>
+  </article>
 </main>
 <footer>Source and earlier versions are in the <a href="https://github.com/wanderingcloudclaudeai/illustrations-and-demos">GitHub repository</a>.</footer>
 </body>
 </html>
 <!-- ======================================================================
-  END     : 2026-12-28T09:25:00-04:00   Version 1.1.0
+  END     : 2026-12-28T09:27:05-04:00   Version 1.2.0
 ====================================================================== -->

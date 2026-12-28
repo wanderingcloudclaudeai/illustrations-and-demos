@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Version 1.2.0 | start 2026-12-28T09:27:05-04:00 | history: 1.0 2026-12-23T05:37:06-04:00 kWh slider, residential only;
+     1.1 2026-12-23T05:43:36-04:00 meter slider (1-20), commercial and industrial rates, chart, split choice;
+     1.2.0 2026-12-28T09:27:05-04:00 surcharge status updated: now law, assented 24-Dec-2026 -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apt 2 bill by tariff and meters</title>
+<meta name="claude:search" content="Interactive T&amp;TEC electricity bill calculator for Trinidad and Tobago. Two sliders set the kWh per two-month bill and the number of meters, from 1 to 20, and compare residential current, residential with the 2027 surcharge, commercial B and industrial D1 rates in cards, a line chart and a table.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sel:light-dark(#e6f0fc,#1d3148);--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:1080px;padding:24px 18px 40px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}h2{font-size:21px;margin:32px 0 6px}p{margin:6px 0;max-width:72ch}.m{color:var(--mut);font-size:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 32px;margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
+.ctl label{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+input[type=number]{font:inherit;width:6em;height:44px;padding:0 8px;background:var(--bg);color:var(--ink);border:1px solid var(--mut);border-radius:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c0)}
+.row{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}.row label{display:flex;gap:8px;align-items:center;min-height:44px}
+button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}:focus-visible{outline:3px solid var(--c0);outline-offset:2px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:24px;margin:22px 0}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}.v{font-size:30px;font-weight:700;line-height:1.25}
+#leg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}#box{position:relative}svg{display:block;width:100%;height:320px}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--mut);border-radius:6px;padding:7px 10px;font-size:13px;display:none;white-space:nowrap}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}tr.s{background:var(--sel)}td.b{font-weight:700}
+@media(max-width:600px){table{font-size:13px}td,th{padding:6px 5px}h1{font-size:28px}}
+</style></head><body>
+<h1>Apt 2 bill by tariff and number of meters</h1>
+<p class="m">Prepared for Wandering Cloud. Version 1.2.0, 2026-12-28T09:27:05-04:00. All amounts are TTD per two-month bill, VAT included.</p>
+<div class="ctl">
+<div><label for="n">kWh per bill, all meters <input id="n" type="number" min="0" max="8000" value="3187"></label><input id="r" type="range" min="0" max="8000" value="3187" aria-label="kWh per bill"></div>
+<div><label for="mn">Number of meters <input id="mn" type="number" min="1" max="20" value="1"></label><input id="mr" type="range" min="1" max="20" value="1" aria-label="Number of meters"></div>
+<div class="row"><label><input type="radio" name="sp" id="even" checked>Even split</label><label><input type="radio" name="sp" id="best">Cheapest split</label><button id="reset">Reset to Apt 2 bill</button></div>
+</div>
+<div id="cards"></div>
+<h2>Bill against number of meters</h2>
+<div id="leg"></div><div id="box"><svg id="ch" role="img" aria-label="Line chart of bill by number of meters; the table below has every value"></svg><div id="tip"></div></div>
+<p class="m">Industrial D1 is left off the chart because each meter adds TTD 5,625. It is in the table.</p>
+<h2>All meter counts</h2>
+<p class="m">Bold marks the lowest bill in each column. The shaded row is the slider's setting.</p>
+<div class="scroll"><table id="tb"></table></div>
+<h2>How it is worked out</h2>
+<p>Each meter is billed as its own account. Even split shares the kWh equally. Cheapest split finds the best mix for the residential rates; commercial and industrial bills are practically the same however the kWh is shared.</p>
+<p>The new residential rate adds the Renewable Energy Surcharge above 2,000 kWh per meter, with no VAT on it. It takes effect on 01-Jan-2027 under the Finance (No. 2) Act, 2026, assented on 24-Dec-2026. Commercial and industrial include the existing 5 cents per kWh surcharge, assumed free of VAT. Industrial uses the minimum 50 kVA demand charge.</p>
+<p><strong>Eligibility:</strong> Rate A is for one family in one residence on one meter, Rate B is for non-domestic use, and D1 is for three-phase loads above 50 kVA. Wiring and connection costs are not included.</p>
+<script>
+{
+// ---- STEP 1: tariff data. Bands are [lower kWh, upper kWh, cents per kWh]
+const E=[[0,400,26],[400,1000,32],[1000,1e9,37]],X=[[2000,2700,85],[2700,3000,100],[3000,3500,120],[3500,6000,140],[6000,1e9,170]];
+const NAMES=["Residential, current","Residential, new rate","Commercial B","Industrial D1"];
+// ---- STEP 2: bill for one meter, in cents (pc = thousandths, rounded half-up)
+const pc=(c,p)=>Math.floor((c*p+500)/1000),sum=(k,t)=>t.reduce((a,b)=>a+Math.max(0,Math.min(k,b[1])-b[0])*b[2],0);
+const res=k=>{let n=Math.max(1000,sum(k,E)+600);if(n+pc(n,125)<=30000)n-=pc(n,350);return n+pc(n,125)};
+const biz=(fixed,milli)=>k=>{const n=fixed+pc(k*milli,100);return n+pc(n,125)+5*k};
+const BILL=[res,k=>res(k)+sum(k,X),biz(2500,415),biz(500000,199)];
+// ---- STEP 3: splits. Cheapest: all meters but one sit on a price step (STEPS)
+const STEPS=[0,15,16,400,889,890,1000,2000,2700,3000,3500,6000],MAX=8000;
+const even=(k,n)=>Array.from({length:n},(_,i)=>Math.floor(k/n)+(i<k%n?1:0));
+const DP=[0,1].map(t=>{const c=STEPS.map(BILL[t]),f=[new Float64Array(MAX+1).fill(Infinity)],w=[null];f[0][0]=0;
+ for(let n=1;n<20;n++){const a=new Float64Array(MAX+1).fill(Infinity),b=new Int8Array(MAX+1);f[n-1].forEach((v,s)=>{if(v<Infinity)STEPS.forEach((q,i)=>{if(s+q<=MAX&&v+c[i]<a[s+q]){a[s+q]=v+c[i];b[s+q]=i}})});f.push(a);w.push(b)}return{f,w}});
+const cheap=(t,k,n)=>{const{f,w}=DP[t];let best=Infinity,s=0;for(let x=0;x<=k;x++)if(f[n-1][x]<Infinity){const v=f[n-1][x]+BILL[t](k-x);if(v<best){best=v;s=x}}const p=[k-s];for(let i=n-1;i>0;i--){const q=STEPS[w[i][s]];p.push(q);s-=q}const e=even(k,n);return e.reduce((a,q)=>a+BILL[t](q),0)<=best?e:p.sort((a,b)=>b-a)};
+const parts=(t,k,n,best)=>best&&t<2?cheap(t,k,n):even(k,n),total=(t,p)=>p.reduce((a,k)=>a+BILL[t](k),0);
+// ---- STEP 4: drawing
+const $=i=>document.getElementById(i),f=c=>(c/100).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2}),g=k=>k.toLocaleString("en");
+const desc=p=>[...new Set(p)].map(k=>{const c=p.filter(x=>x===k).length;return(c>1?c+" × ":"")+g(k)}).join(" + ");
+let S={k:3187,m:1,best:false},T=[];
+function chart(){const W=$("ch").clientWidth,H=320,L=52,R=14,B=34,U=12,hi=Math.max(...T.slice(0,3).flat()),raw=hi/5,mag=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*mag).find(x=>x>=raw),top=Math.ceil(hi/st)*st;
+ const x=n=>L+(n-1)/19*(W-L-R),y=v=>H-B-v/top*(H-B-U);let o="";
+ for(let v=0;v<=top+1;v+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${g(Math.round(v/100))}</text>`;
+ for(const n of[1,5,10,15,20])o+=`<text x="${x(n)}" y="${H-12}" text-anchor="middle" font-size="13" fill="var(--mut)">${n}${n===1&&W>420?" meter":""}</text>`;
+ o+=`<line x1="${x(S.m)}" x2="${x(S.m)}" y1="${U}" y2="${H-B}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+ for(const t of[2,1,0])o+=`<polyline fill="none" stroke="var(--c${t})" stroke-width="${t===1?5:2}" stroke-linejoin="round" points="${T[t].map((v,i)=>x(i+1)+","+y(v)).join(" ")}"/><circle cx="${x(S.m)}" cy="${y(T[t][S.m-1])}" r="${t===1?7:5}" fill="var(--c${t})" stroke="var(--bg)" stroke-width="2"/>`;
+ $("ch").innerHTML=o;$("ch").onpointermove=e=>{const b=$("ch").getBoundingClientRect(),n=Math.min(20,Math.max(1,Math.round((e.clientX-b.left-L)/(W-L-R)*19)+1)),q=$("tip");q.innerHTML=`<b>${n} meter${n>1?"s":""}</b><br>`+NAMES.map((a,t)=>a+": "+f(T[t][n-1])).join("<br>");q.style.display="block";q.style.top="20px";q.style.left=Math.max(0,Math.min(W-q.offsetWidth,x(n)+12))+"px"};$("ch").onpointerleave=()=>$("tip").style.display="none"}
+function draw(){const{k,m,best}=S;T=NAMES.map((_,t)=>Array.from({length:20},(_,i)=>total(t,parts(t,k,i+1,best))));const lo=T.map(a=>Math.min(...a));
+ for(const[i,v]of[["n",k],["r",k],["mn",m],["mr",m]])if(document.activeElement!==$(i)||$(i).type==="range")$(i).value=v;$("even").checked=!best;$("best").checked=best;
+ $("cards").innerHTML=NAMES.map((a,t)=>{const v=T[t][m-1],o=T[0][0];return`<div><div><span class="k" style="background:var(--c${t})"></span>${a}</div><div class="v">${f(v)}</div><div class="m">${(v/o).toFixed(2)} times the current one-meter bill<br>Per meter: ${desc(parts(t,k,m,best))} kWh<br>Lowest: ${f(lo[t])} on ${T[t].indexOf(lo[t])+1} meter${T[t].indexOf(lo[t])?"s":""}</div></div>`}).join("");
+ $("tb").innerHTML="<thead><tr><th>Meters</th>"+NAMES.map(a=>`<th>${a}</th>`).join("")+"</tr></thead><tbody>"+T[0].map((_,i)=>`<tr${i+1===m?' class="s"':""}><td>${i+1}</td>`+T.map((a,t)=>`<td${a[i]===lo[t]?' class="b"':""}>${f(a[i])}</td>`).join("")+"</tr>").join("")+"</tbody>";chart()}
+// ---- STEP 5: controls
+$("leg").innerHTML=NAMES.slice(0,3).map((a,t)=>`<span><span class="k" style="background:var(--c${t})"></span>${a}</span>`).join("");
+const cl=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v||0)));
+for(const i of["n","r"])$(i).oninput=e=>{S.k=cl(e.target.value,0,MAX);draw()};for(const i of["mn","mr"])$(i).oninput=e=>{S.m=cl(e.target.value,1,20);draw()};
+for(const i of["n","mn"])$(i).onblur=()=>setTimeout(draw);
+$("even").onchange=$("best").onchange=()=>{S.best=$("best").checked;draw()};$("reset").onclick=()=>{S={k:3187,m:1,best:false};draw()};
+const h=window.claude?.hot,start=d=>{if(d&&Number.isFinite(d.k))S={k:cl(d.k,0,MAX),m:cl(d.m,1,20),best:!!d.best};draw();new ResizeObserver(chart).observe($("box"))};h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
+<!-- end 2026-12-28T09:27:05-04:00 -->

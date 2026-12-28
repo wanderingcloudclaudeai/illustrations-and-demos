@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Version 1.0 | start 2026-12-23T05:37:06-04:00 | revision history: 1.0 initial release -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apt 2 bill under the new rate</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:680px;margin:32px auto;padding:0 18px;color:#1c2733;background:#fff}input[type=range]{width:100%}input[type=number]{font:inherit;width:7em}table{border-collapse:collapse;width:100%;margin-top:18px}td,th{padding:8px;border-bottom:1px solid #ccd4dc;text-align:right}td:first-child,th:first-child{text-align:left}.big{font-size:2.2em;font-weight:700}small{color:#526170}</style></head><body>
+<h1>Apt 2 bill under the new rate</h1><p>Prepared for Wandering Cloud. 2026-12-23T05:37:06-04:00</p>
+<label>kWh per two-month bill <input id="n" type="number" min="0" max="8000" value="3187"></label>
+<input id="r" type="range" min="0" max="8000" value="3187" aria-label="kWh per bill">
+<p class="big" id="t"></p><p id="s"></p><table id="b"></table>
+<p><small>Surcharge due from 01-Jan-2027, subject to enactment. No VAT on the surcharge. Starting value is the Apt 2 bill due 21-Nov-2026.</small></p>
+<script>
+// Tariff bands: [lower kWh, upper kWh, cents per kWh]
+const E=[[0,400,26],[400,1000,32],[1000,1e9,37]],X=[[2000,2700,85],[2700,3000,100],[3000,3500,120],[3500,6000,140],[6000,1e9,170]];
+// Units inside one band, total cents, half-up percentage and money format
+const u=(k,b)=>Math.max(0,Math.min(k,b[1])-b[0]),sum=(k,t)=>t.reduce((a,b)=>a+u(k,b)*b[2],0),pc=(c,p)=>Math.floor((c*p+500)/1000),f=c=>"TTD "+(c/100).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
+// Current bill in cents, including the 35% rebate at or below TTD 300
+function base(k){let n=Math.max(1000,sum(k,E)+600);if(n+pc(n,125)<=30000)n-=pc(n,350);return n+pc(n,125)}
+const $=i=>document.getElementById(i);
+// Redraw the totals and the band table
+function go(v){const k=Math.min(8000,Math.max(0,Math.round(+v||0)));$("r").value=k;const o=base(k),s=sum(k,X);$("t").textContent=f(o+s);$("s").textContent="Current "+f(o)+" + surcharge "+f(s)+" ("+((o+s)/o).toFixed(2)+"x)";$("b").innerHTML="<tr><th>Surcharge band</th><th>kWh</th><th>Cost</th></tr>"+X.map(b=>"<tr><td>Above "+b[0].toLocaleString("en")+" @ "+(b[2]/100).toFixed(2)+"</td><td>"+u(k,b)+"</td><td>"+f(u(k,b)*b[2])+"</td></tr>").join("")}
+$("n").oninput=e=>go(e.target.value);$("r").oninput=e=>{$("n").value=e.target.value;go(e.target.value)};go(3187);
+</script></body></html>
+<!-- end 2026-12-23T05:37:06-04:00 -->
