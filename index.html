@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- ======================================================================
+  File    : index.html (site home page and table of contents)
+  Author  : Claude, for Wandering Cloud
+  Version : 1.0.0
+  START   : 2026-12-28T09:13:47-04:00
+  History :
+    1.0.0  2026-12-28T09:13:47-04:00  First release: purpose, contents, Meteor shower orbits
+  To add a project: copy one <article> block and add one line to the <ol>.
+====================================================================== -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Illustrations and demos</title>
+<meta name="description" content="Interactive illustrations and demos by Wandering Cloud that make scientific and technical ideas easier to see.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+/* Colours for light and dark */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07191d);--ink:light-dark(#0c2328,#eef5f1);--soft:light-dark(#48625f,#a9c1c0);--line:light-dark(#c9d6d4,#2b4a50);--link:light-dark(#00606e,#fff0b8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Alegreya Sans","Segoe UI",sans-serif}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+/* Page bands */
+header{background:#07191d;color:#eef5f1;padding:clamp(32px,6vw,72px) max(16px,5vw)}
+h1{font-size:clamp(36px,6vw,60px)}
+header p{max-width:62ch;margin:14px 0 0;color:#c3d6d4;font-size:20px}
+main{padding:36px max(16px,5vw) 56px;max-width:1240px}
+h2{font-size:30px}
+ol{margin:12px 0 0;padding-left:1.3em}
+li{padding:6px 0}
+/* One project */
+article{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;border-top:1px solid var(--line);margin-top:36px;padding-top:36px}
+article img{display:block;width:100%;height:auto;border-radius:6px}
+h3{font-size:32px}
+article p{margin:10px 0 0}
+.open{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.meta{color:var(--soft);font-size:16px}
+footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:var(--soft)}
+@media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<!-- Purpose of the site -->
+<header>
+  <h1>Illustrations and demos</h1>
+  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see. Each one runs in your browser, with nothing to install.</p>
+</header>
+<main>
+  <!-- Table of contents: one line per project -->
+  <nav aria-labelledby="toc">
+    <h2 id="toc">Table of contents</h2>
+    <ol>
+      <li><a href="#meteor-shower-orbits">Meteor shower orbits</a>: Earth’s orbit and the 12 debris streams behind the main annual meteor showers</li>
+    </ol>
+  </nav>
+  <!-- Project: Meteor shower orbits -->
+  <article id="meteor-shower-orbits">
+    <a href="meteor-shower-orbits/"><img src="meteor-shower-orbits/preview.jpg" width="938" height="646" alt="Map of Earth’s orbit around the Sun, crossed by twelve coloured and labelled debris streams"></a>
+    <div>
+      <h3>Meteor shower orbits</h3>
+      <p>A 3D map of where Earth crosses the trails left by comets and asteroids. Turn it, zoom from Earth’s orbit to the outer solar system, and move through the year to see which streams Earth is inside.</p>
+      <p>Every orbit is labelled and listed in a legend, and the speckle shapes show the type of debris. The stream paths are plotted from observed orbits.</p>
+      <a class="open" href="meteor-shower-orbits/">Open the map</a>
+      <p class="meta">Version 1.0.0, 28 December 2026<br>Archive: <a href="archive/meteor-shower-orbits/meteor-shower-orbits_2026-12-28T09-12-00_v1.0.0.html">v1.0.0</a></p>
+    </div>
+  </article>
+</main>
+<footer>Source and earlier versions are in the <a href="https://github.com/wanderingcloudclaudeai/illustrations-and-demos">GitHub repository</a>.</footer>
+</body>
+</html>
+<!-- ======================================================================
+  END     : 2026-12-28T09:13:47-04:00   Version 1.0.0
+====================================================================== -->

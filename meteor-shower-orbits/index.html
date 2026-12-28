@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<!-- ======================================================================
+  File    : earth-meteor-streams_v1.0.0_2026-12-28T09-12-00.html
+  Author  : Claude, for Wandering Cloud
+  Version : 1.0.0
+  START   : 2026-12-28T09:12:00-04:00
+  History :
+    1.0.0  2026-12-28T09:12:00-04:00  First release: 12 streams, 3 debris types, year slider
+====================================================================== -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meteor shower orbits</title>
+<meta name="claude:search" content="Interactive 3D map of Earth's orbit and the twelve debris streams behind the main annual meteor showers. Drag to turn it, zoom from the inner planets to the whole streams, move Earth through the year, and pick a shower from the legend. Dark star-atlas look with coloured orbits and three speckle shapes for debris types. Also: orrery, meteoroid stream map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* Night subject: one palette in both viewer themes */
+:root,:root[data-theme]{color-scheme:dark;--bg:#07191d;--panel:#0d262b;--line:#2b4a50;--ink:#eef5f1;--soft:#a9c1c0;--sun:#fff0b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:Alegreya,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:22px max(16px,3vw) 12px}
+h1{font-size:clamp(30px,4vw,44px)}
+header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;border-block:1px solid var(--line)}
+.stage{position:relative}
+#sky{display:block;width:100%;height:clamp(420px,72vh,760px);cursor:grab;touch-action:pan-y}
+#sky:active{cursor:grabbing}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(16px,3vw)}
+.bar span{align-self:center;color:var(--soft)}
+.year{padding:0 max(16px,3vw) 16px}
+#now{display:flex;flex-wrap:wrap;gap:0 14px;margin:0 0 6px;min-height:52px}
+#now b{font-size:21px}
+#now span{align-self:center}
+#ticks{position:relative;height:14px;margin:0 8px}
+#ticks i{position:absolute;bottom:0;width:4px;height:12px;margin-left:-2px;border-radius:2px}
+#day{width:100%;height:32px;margin:0;accent-color:var(--sun)}
+#months{display:grid;grid-template-columns:repeat(12,1fr);color:var(--soft);font-size:14px;margin:0 8px}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:16px}
+aside h2{font-size:22px}
+#legend{list-style:none;margin:8px 0 0;padding:0}
+#legend li{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center}
+#legend label{display:grid;place-items:center;height:44px}
+#legend input{width:18px;height:18px;margin:0}
+#legend button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;border:0;background:none;padding:0 8px;text-align:left}
+#legend button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#legend small{font-size:15px;opacity:.8}
+.fixed{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:15px}
+.fixed span{display:flex;align-items:center;gap:7px}
+#info{margin:0 max(16px,3vw) 16px;padding:0;color:var(--soft);min-height:3em}
+#info b{color:var(--ink)}
+@media(max-width:560px){#months span:nth-child(even){visibility:hidden}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border:0;border-top:1px solid var(--line)}#sky{height:clamp(380px,60vh,560px)}}
+</style>
+<header>
+  <h1>Twelve streams of debris cross Earth’s path every year</h1>
+  <p>Each coloured loop is a river of comet or asteroid debris circling the Sun. Where a loop meets Earth’s orbit, we get a meteor shower. Drag the map to turn it.</p>
+</header>
+<main>
+  <div class="stage">
+    <canvas id="sky" role="img" aria-label="Three-dimensional map of Earth's orbit crossed by twelve meteoroid stream orbits, each labelled with its shower"></canvas>
+    <div class="bar" id="views">
+      <button data-tilt="0">From above</button><button data-tilt="52" aria-pressed="true">Tilted</button><button data-tilt="86">Edge-on</button>
+      <span>Show</span>
+      <button data-span="1.75" aria-pressed="true">Earth’s orbit</button><button data-span="6">Out to Jupiter</button><button data-span="50">Whole streams</button>
+      <button id="parents" aria-pressed="false">Parent orbits</button>
+    </div>
+    <p id="info" aria-live="polite"></p>
+    <div class="year">
+      <p id="now"></p>
+      <div id="ticks" aria-hidden="true"></div>
+      <input id="day" type="range" min="0" max="364" step="1" aria-label="Day of the year">
+      <div id="months" aria-hidden="true"></div>
+      <div class="bar" style="padding:10px 0 0"><button id="play" aria-pressed="false">Play the year</button><button id="today">Today</button></div>
+    </div>
+  </div>
+  <aside>
+    <h2>Legend</h2>
+    <ul id="legend"></ul>
+    <button id="all" style="width:100%;margin-top:8px">Show all streams</button>
+    <div class="fixed">
+      <span><svg width="34" height="10"><path d="M0 5h34" stroke="#fff" stroke-width="3"/></svg>Earth’s orbit</span>
+      <span><svg width="34" height="10"><path d="M0 5h34" stroke="#8fb0b2" stroke-width="1"/></svg>Other planets</span>
+      <span><svg width="34" height="10"><path d="M0 5h34" stroke="#eef5f1" stroke-width="1.5" stroke-dasharray="5 4"/></svg>Parent body’s orbit</span>
+      <span><svg width="34" height="10"><path d="M0 5h17" stroke="#eef5f1" stroke-width="2.4"/><path d="M17 5h17" stroke="#eef5f1" stroke-width="2.4" opacity=".35"/></svg>Bright above Earth’s plane, dim below</span>
+    </div>
+  </aside>
+</main>
+
+<style>
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:28px;padding:36px max(16px,3vw)}
+.types svg{display:block;width:100%;height:90px;margin-bottom:10px}
+.types h2{font-size:24px}
+.types p{margin:6px 0 0;color:var(--soft)}
+footer{padding:22px max(16px,3vw) 40px;border-top:1px solid var(--line);color:var(--soft)}
+footer h2{font-size:22px;color:var(--ink)}
+footer p{max-width:78ch;margin:8px 0 0}
+footer a{color:var(--sun)}
+</style>
+<section class="types" id="types"></section>
+<footer>
+  <h2>What is measured and what is drawn for effect</h2>
+  <p>The coloured loops are plotted from observed stream orbits in the <a href="https://www.ta3.sk/IAUC22DB/MDC2022/Etc/streamfulldata2022.txt">IAU Meteor Data Center</a>. Peak dates, activity periods, speeds and rates come from the <a href="https://imo.net/files/meteor-shower/cal2027.pdf">International Meteor Organization’s 2027 calendar</a>. Parent orbits come from the <a href="https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1P">JPL Small-Body Database</a>, and for Swift-Tuttle and Tempel-Tuttle from <a href="https://www.nao.ac.jp/new-info/pcom.html">NAOJ</a>.</p>
+  <p>The speckles are illustrative. Their number, size, spread and drift speed are exaggerated, because real stream particles are mostly sand-sized and many kilometres apart. The other planets’ orbits are simplified to circles in Earth’s plane.</p>
+  <p>Some parents no longer cross Earth’s orbit although their debris does, because planets pull the two apart over centuries. The links from the Southern Delta Aquariids to 96P/Machholz and from the Quadrantids to 2003 EH1 are likely rather than proven. The plotted Northern Taurid loop meets Earth’s orbit about 11 days before the listed peak, because that shower is spread over many weeks.</p>
+</footer>
+
+<script>
+{
+// ---------- 1. DATA ----------
+// Orbit arrays are [q (au), e, inclination, node, argument of perihelion], angles in degrees, J2000.
+// type: 0 = Halley-type or long-period comet, 1 = short-period comet, 2 = rocky body.
+// from/peak/to are [month, day] from the IMO 2027 calendar.
+const S=[
+ {n:'Quadrantids',c:'#7fd4ff',type:2,o:[.979,.659,71.2,283.4,172.4],from:[12,28],peak:[1,4],to:[1,12],v:41,z:'80+',p:'2003 EH1 (likely)',po:[1.19,.619,70.9,283,171]},
+ {n:'Lyrids',c:'#c79bff',type:0,o:[.921,.963,79.7,32.2,214],from:[4,14],peak:[4,23],to:[4,30],v:49,z:'18',p:'Comet C/1861 G1 Thatcher',po:[.921,.983,79.8,31.9,213]},
+ {n:'Eta Aquariids',c:'#33d6b5',type:0,o:[.588,.960,163.6,46.5,98.4],from:[4,19],peak:[5,6],to:[5,28],v:66,z:'50',p:'Comet 1P/Halley',po:[.575,.968,162,59.1,112]},
+ {n:'S. Delta Aquariids',c:'#8f9dff',type:1,o:[.087,.965,26.6,309.6,149.7],from:[7,12],peak:[7,31],to:[8,23],v:41,z:'25',p:'Comet 96P/Machholz (likely)',po:[.124,.959,58.1,94.3,14.8]},
+ {n:'Perseids',c:'#ffd23f',type:0,o:[.949,.951,112.9,138.1,150.6],from:[7,17],peak:[8,13],to:[8,24],v:59,z:'110+',p:'Comet 109P/Swift-Tuttle',po:[.966,.963,113,139.8,153.2]},
+ {n:'Draconids',c:'#a5e65a',type:1,o:[.996,.654,30,194.1,173],from:[10,6],peak:[10,9],to:[10,10],v:20,z:'5',p:'Comet 21P/Giacobini-Zinner',po:[1.01,.71,32,195,173]},
+ {n:'Orionids',c:'#1fa8c9',type:0,o:[.572,.953,164,30.2,82.7],from:[10,2],peak:[10,22],to:[11,7],v:66,z:'20',p:'Comet 1P/Halley',po:[.575,.968,162,59.1,112]},
+ {n:'S. Taurids',c:'#ff9d4d',type:1,o:[.367,.827,5.4,44.5,113.1],from:[9,20],peak:[11,6],to:[11,20],v:27,z:'7',p:'Comet 2P/Encke',po:[.339,.847,11.3,334,187]},
+ {n:'N. Taurids',c:'#d9a07a',type:1,o:[.321,.844,3,218.8,298.6],from:[10,20],peak:[11,13],to:[12,10],v:29,z:'5',p:'Encke complex, with asteroid 2004 TG10 (2P/Encke’s orbit shown)',po:[.339,.847,11.3,334,187]},
+ {n:'Leonids',c:'#ff5f57',type:0,o:[.983,.897,162.4,236.6,173.5],from:[11,6],peak:[11,18],to:[11,30],v:71,z:'15+',p:'Comet 55P/Tempel-Tuttle',po:[.979,.905,162.5,235.4,172.5]},
+ {n:'Geminids',c:'#ff7ac8',type:2,o:[.145,.889,22.9,261.7,324.3],from:[12,4],peak:[12,14],to:[12,20],v:35,z:'150',p:'Asteroid 3200 Phaethon',po:[.14,.89,22.3,265,322]},
+ {n:'Ursids',c:'#d5dde0',type:0,o:[.935,.838,52.5,269.9,206.8],from:[12,17],peak:[12,23],to:[12,26],v:33,z:'10',p:'Comet 8P/Tuttle',po:[1.03,.82,55,270,208]}
+];
+// Debris types: heading, explanation
+const T=[
+ ['Sparks: big icy comets','Halley-type and long-period comets shed dust near the Sun. Most of these streams meet Earth steeply or head-on, so their meteors are usually fast.'],
+ ['Round grains: short-period comets','Dust from comets that stay within reach of Jupiter, circling every few years. It is fragile, and it meets Earth more slowly.'],
+ ['Angular grit: rocky bodies','Debris from objects that look like asteroids. Geminid grains are denser and tougher than comet dust, so they burn lower and often brighter.']
+];
+const PL=[['Mercury',.387],['Venus',.723],['Mars',1.524],['Jupiter',5.203],['Saturn',9.54],['Uranus',19.2],['Neptune',30.07]];
+const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const R=Math.PI/180,$=i=>document.getElementById(i);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- 2. DATES AND EARTH ----------
+const doy=([m,d])=>Math.round((Date.UTC(2027,m-1,d)-Date.UTC(2027,0,1))/864e5);   // 0 = 1 January
+const dm=k=>{const d=new Date(Date.UTC(2027,0,1+k));return d.getUTCDate()+' '+MON[d.getUTCMonth()]}; // "4 Jan"
+S.forEach(s=>{s.a=doy(s.from);s.k=doy(s.peak);s.b=doy(s.to)});
+const active=(s,d)=>s.a<=s.b?d>=s.a&&d<=s.b:d>=s.a||d<=s.b;                       // handles year wrap
+// Heliocentric position of Earth, low-precision solar formula, shifted to J2000
+function earth(d){
+  const n=9861.5+d,g=(357.528+.9856003*n)*R;                                      // days from J2000 to noon, 1 Jan 2027
+  const l=280.46+.9856474*n+1.915*Math.sin(g)+.02*Math.sin(2*g)-.38;              // solar longitude
+  const r=1.00014-.01671*Math.cos(g),h=(l+180)*R;
+  return [r*Math.cos(h),r*Math.sin(h),0];
+}
+
+// ---------- 3. ORBIT GEOMETRY ----------
+// Position on an orbit at eccentric anomaly E
+function pos(o,E){
+  const [q,e,i,N,w]=o,a=q/(1-e),x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E);
+  const cw=Math.cos(w*R),sw=Math.sin(w*R),cN=Math.cos(N*R),sN=Math.sin(N*R),ci=Math.cos(i*R),si=Math.sin(i*R);
+  const u=x*cw-y*sw,v=x*sw+y*cw;                                                  // turn by perihelion angle
+  return [u*cN-v*sN*ci,u*sN+v*cN*ci,v*si];                                        // then tilt and turn by node
+}
+// Sample points crowd towards perihelion, so big orbits stay smooth near the Sun
+const path=o=>Array.from({length:361},(_,k)=>{const t=(k-180)/180;return pos(o,Math.PI*Math.sign(t)*Math.pow(Math.abs(t),1.6))});
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;                 // repeatable random numbers
+const gau=()=>(rnd()+rnd()+rnd()-1.5)/.75;
+S.forEach(s=>{
+  s.path=path(s.o);s.ppath=path(s.po);s.on=true;
+  s.per=Math.pow(s.o[0]/(1-s.o[1]),1.5);                                          // period in years
+  s.hit=earth(s.k);                                                               // Earth on peak day
+  s.dust=Array.from({length:s.per>20?420:190},()=>({E:rnd()*2*Math.PI,j:[gau(),gau(),gau()],z:.7+rnd()*.9,t:rnd()*3}));
+});
+const EARTH=Array.from({length:366},(_,d)=>earth(d));
+
+// ---------- 4. VIEW STATE ----------
+const cv=$('sky'),g=cv.getContext('2d');
+let W=0,H=0,az=-20,tilt=52,span=1.75,tTilt=52,tSpan=1.75,focus=-1,showP=false,playing=false,flow=0;
+const d0=new Date();let day=Math.min(364,doy([d0.getMonth()+1,d0.getDate()]));
+let ca,sa,ct,st,sc;
+function camera(){ca=Math.cos(az*R);sa=Math.sin(az*R);ct=Math.cos(tilt*R);st=Math.sin(tilt*R);sc=Math.min(W*(W<560?.33:.36),H*.46)/span}
+// Orthographic projection: returns screen x, y
+const P=p=>{const x=p[0]*ca-p[1]*sa,y=p[0]*sa+p[1]*ca;return [W/2+x*sc,H/2-(y*ct+p[2]*st)*sc]};
+
+// ---------- 5. DRAWING ----------
+// Line through 3D points; the parts below Earth's plane are dimmer
+function line(pts,col,w,al,dash){
+  g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);
+  for(const up of [false,true]){
+    g.globalAlpha=al*(up?1:.38);g.beginPath();let pen=false;
+    for(let k=1;k<pts.length;k++){
+      if((pts[k][2]+pts[k-1][2]>=0)!==up){pen=false;continue}
+      if(!pen){g.moveTo(...P(pts[k-1]));pen=true}
+      g.lineTo(...P(pts[k]));
+    }
+    g.stroke();
+  }
+  g.setLineDash([]);g.globalAlpha=1;
+}
+// One speckle: spark, round grain or angular shard
+function speck(x,y,type,r,t){
+  g.beginPath();
+  if(type===0){for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*.42:r*1.75;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}}
+  else if(type===1)g.arc(x,y,r,0,7);
+  else for(let k=0;k<3;k++){const a=t+k*2.1,q=r*(k?1.35:1.9);g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}
+  g.fill();
+}
+const ring=r=>Array.from({length:121},(_,k)=>[r*Math.cos(k*3*R),r*Math.sin(k*3*R),0]);
+PL.forEach(p=>p.push(ring(p[1])));
+const font=(w,s)=>g.font=`${w} ${s}px "Alegreya Sans","Segoe UI",sans-serif`;
+// Text with a dark edge so it stays legible over lines
+function text(t,x,y,col,al){g.textAlign=al||'left';g.lineWidth=4;g.strokeStyle='#07191d';g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+
+function draw(){
+  camera();g.clearRect(0,0,W,H);g.textBaseline='middle';
+  const small=W<560;
+  // Other planets, only those that fit
+  for(const [n,r,pts] of PL){
+    if(r*sc<26||r>span*1.6)continue;
+    line(pts,'#8fb0b2',1,.55);
+    const q=P([r*Math.cos((-100-az)*R),r*Math.sin((-100-az)*R),0]);
+    if(q[1]<H-8){font(400,14);text(n,q[0],q[1],'#a9c1c0','center')}
+  }
+  // Sun
+  const sun=P([0,0,0]),glow=g.createRadialGradient(...sun,2,...sun,34);
+  glow.addColorStop(0,'#fff0b8');glow.addColorStop(.25,'#fff0b866');glow.addColorStop(1,'#fff0b800');
+  g.fillStyle=glow;g.beginPath();g.arc(...sun,34,0,7);g.fill();
+  g.fillStyle='#fff6d6';g.beginPath();g.arc(...sun,7,0,7);g.fill();
+  // Streams: line, then speckles
+  S.forEach((s,k)=>{
+    if(!s.on)return;
+    const lit=focus<0||focus===k;
+    line(s.path,s.c,focus===k?3:1.7,lit?.9:.13);
+    if((showP&&lit)||focus===k)line(s.ppath,focus===k?'#eef5f1':s.c,1.4,.85,[6,5]);
+    g.fillStyle=s.c;
+    const rate=.5/Math.sqrt(s.per);
+    for(const m of s.dust){
+      const p=pos(s.o,m.E+flow*rate),rr=Math.hypot(...p),j=.016+.018*rr;          // spread grows away from the Sun
+      const q=P([p[0]+m.j[0]*j,p[1]+m.j[1]*j,p[2]+m.j[2]*j]);
+      if(q[0]<-5||q[1]<-5||q[0]>W+5||q[1]>H+5)continue;
+      g.globalAlpha=(lit?.95:.1)*(p[2]<-.02?.6:1);
+      speck(q[0],q[1],s.type,m.z*(small?1.15:1.45),m.t);
+    }
+    g.globalAlpha=1;
+  });
+  // Earth's orbit goes over the streams
+  line(EARTH,'#ffffff',3,1);
+  const big=sc>70,lab=[];
+  S.forEach((s,k)=>{
+    if(!s.on)return;
+    let q=P(s.hit);
+    if(big){                                                                      // ring at the peak-day position
+      g.globalAlpha=focus<0||focus===k?1:.2;g.fillStyle='#07191d';g.strokeStyle=s.c;g.lineWidth=2.5;
+      g.beginPath();g.arc(...q,5.5,0,7);g.fill();g.stroke();g.globalAlpha=1;
+    }else{                                                                        // zoomed out: anchor on the orbit's far end
+      q=P(pos(s.o,Math.PI));
+    }
+    if(focus<0||focus===k)lab.push({s,q});
+  });
+  // Labels in two tidy columns with leader lines
+  font(700,small?13:16);
+  const gap=small?18:22;
+  for(const side of [0,1]){
+    const L=lab.filter(l=>(l.q[0]>=W/2)==side).sort((a,b)=>a.q[1]-b.q[1]);
+    let y=14;L.forEach(l=>{l.y=Math.max(y,Math.min(H-14,l.q[1]));y=l.y+gap});
+    let m=H-14;for(let k=L.length-1;k>=0;k--){L[k].y=Math.min(L[k].y,m);m=L[k].y-gap}
+    for(const l of L){
+      const t=small?l.s.n:l.s.n+', '+dm(l.s.k),x=side?W-10:10,w=g.measureText(t).width+6,e=side?x-w:x+w;
+      const seen=l.q[0]>0&&l.q[0]<W&&l.q[1]>0&&l.q[1]<H;
+      if(seen){g.strokeStyle=l.s.c;g.globalAlpha=.6;g.lineWidth=1;g.beginPath();g.moveTo(e,l.y);g.lineTo(...l.q);g.stroke();g.globalAlpha=1}
+      text(t,x,l.y,l.s.c,side?'right':'left');
+    }
+  }
+  // Earth itself
+  const q=P(earth(day));
+  g.fillStyle='#07191d';g.beginPath();g.arc(...q,11,0,7);g.fill();
+  g.fillStyle='#4aa3ff';g.beginPath();g.arc(...q,8.5,0,7);g.fill();
+  g.fillStyle='#d8f0ff';g.beginPath();g.arc(q[0]-2.5,q[1]-3,3,0,7);g.fill();
+  font(700,small?15:18);text('Earth',q[0],q[1]+22,'#fff','center');
+}
+
+// ---------- 6. PANELS ----------
+const icon=(t,x,y,r,k=0)=>t===1?`<circle cx="${x}" cy="${y}" r="${r}"/>`:`<path d="M${(t===0?Array.from({length:8},(_,i)=>[i*Math.PI/4,i%2?r*.42:r*1.75]):[0,1,2].map(i=>[k+i*2.1,r*(i?1.35:1.9)])).map(([a,q])=>(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)).join('L')}z"/>`;
+$('legend').innerHTML=S.map((s,k)=>`<li><label><input type="checkbox" id="on${k}" checked aria-label="Show ${s.n}" style="accent-color:${s.c}"></label><button id="row${k}" aria-pressed="false"><svg width="44" height="20" fill="${s.c}"><path d="M0 10h44" stroke="${s.c}" stroke-width="2"/>${icon(s.type,10,5,3)}${icon(s.type,24,14,3,1)}${icon(s.type,37,6,3,2)}</svg><span>${s.n}</span><small>${dm(s.k)}</small></button></li>`).join('');
+$('ticks').innerHTML=S.map(s=>`<i style="left:${s.k/3.64}%;background:${s.c}"></i>`).join('');
+$('months').innerHTML=MON.map(m=>`<span>${m}</span>`).join('');
+$('types').innerHTML=T.map((t,k)=>{const m=S.filter(s=>s.type===k);
+  const bits=Array.from({length:38},(_,i)=>{const x=6+i*7.8;return `<g fill="${m[i%m.length].c}">${icon(k,x,45+gau()*24,2.2+rnd()*2.6,rnd()*3)}</g>`}).join('');
+  return `<div><svg viewBox="0 0 300 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bits}</svg><h2>${t[0]}</h2><p>${t[1]}</p><p><b style="color:var(--ink)">${m.map(s=>s.n).join(', ')}</b></p></div>`}).join('');
+
+function panels(){
+  $('day').value=Math.floor(day);const d=Math.floor(day),A=S.filter(s=>active(s,d));
+  $('now').innerHTML=`<b>${dm(d)}</b><span>${A.length?'Earth is inside: '+A.map(s=>`<span style="color:${s.c}">${s.n}</span>${s.k===d?' (peak)':''}`).join(', '):'Earth is between the major streams'}</span>`;
+}
+function info(){
+  S.forEach((s,k)=>{$('row'+k).setAttribute('aria-pressed',focus===k);$('on'+k).checked=s.on});
+  if(focus<0){$('info').textContent='Choose a shower in the legend to isolate its stream and see the comet or asteroid it came from.';return}
+  const s=S[focus],y=s.per<10?s.per.toFixed(1):Math.round(s.per);
+  $('info').innerHTML=`<b>${s.n}</b> from ${s.p}. Peaks ${dm(s.k)}, active ${dm(s.a)} to ${dm(s.b)}. Up to ${s.z} meteors an hour under perfect skies, arriving at ${s.v} km/s. The stream is tilted ${Math.round(s.o[2])}° to Earth’s orbit${s.o[2]>90?', so it runs the opposite way round the Sun,':''} and takes about ${y} years per lap.`;
+}
+function press(){
+  document.querySelectorAll('[data-tilt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tilt===tTilt));
+  document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.span===tSpan));
+  $('parents').setAttribute('aria-pressed',showP);$('play').setAttribute('aria-pressed',playing);$('play').textContent=playing?'Pause':'Play the year';
+}
+
+// ---------- 7. CONTROLS ----------
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tilt)tTilt=+b.dataset.tilt;else if(b.dataset.span)tSpan=+b.dataset.span;else showP=!showP;press();wake()};
+$('legend').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.id.slice(3);focus=focus===k?-1:k;if(focus>=0)S[k].on=true;info();wake()};
+$('legend').onchange=e=>{const k=+e.target.id.slice(2);S[k].on=e.target.checked;if(!S[k].on&&focus===k)focus=-1;info();wake()};
+$('all').onclick=()=>{focus=-1;S.forEach(s=>s.on=true);info();wake()};
+$('day').oninput=e=>{day=+e.target.value;playing=false;press();panels();wake()};
+$('today').onclick=()=>{const d=new Date();day=Math.min(364,doy([d.getMonth()+1,d.getDate()]));playing=false;press();panels();wake()};
+$('play').onclick=()=>{playing=!playing;press();wake()};
+let drag=null;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;az+=(e.clientX-drag[0])*.35;tTilt=tilt=Math.max(0,Math.min(90,tilt-(e.clientY-drag[1])*.3));drag=[e.clientX,e.clientY];press();wake()};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+
+// ---------- 8. ANIMATION ----------
+let last=0,queued=false,vis=true;
+function wake(){if(!queued){queued=true;requestAnimationFrame(tick)}}
+function tick(t){
+  queued=false;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  const k=still?1:1-Math.exp(-dt*6);
+  tilt+=(tTilt-tilt)*k;span*=Math.pow(tSpan/span,k);                              // ease towards the chosen view
+  if(!still)flow+=dt*.35;
+  if(playing){day=(day+dt*14)%365;panels()}                                       // a year in about 26 seconds
+  draw();
+  if(vis&&(!still||playing))wake();
+}
+const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)wake()});io.observe(cv);
+const ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);wake()});ro.observe(cv);
+document.fonts?.ready.then(wake);
+
+// ---------- 9. START (keeps the view if the page is updated while open) ----------
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({day,az,tTilt,tSpan,focus,showP,on:S.map(s=>s.on)}));
+const start=d=>{if(d&&d.on){({day,az,tTilt,tSpan,focus,showP}=d);tilt=tTilt;span=tSpan;S.forEach((s,k)=>s.on=d.on[k])}press();panels();info();wake()};
+hot?.ready?hot.ready(start):start();
+}
+</script>
+</body>
+</html>
+<!-- ======================================================================
+  END     : 2026-12-28T09:12:00-04:00   Version 1.0.0
+====================================================================== -->
