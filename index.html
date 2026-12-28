@@ -2,8 +2,8 @@
 <!-- ======================================================================
   File    : index.html (site home page and table of contents)
   Author  : Claude, for Wandering Cloud
-  Version : 1.6.1
-  START   : 2026-12-28T09:58:45-04:00
+  Version : 1.7.0
+  START   : 2026-12-28T11:01:09-04:00
   History :
     1.0.0  2026-12-28T09:13:47-04:00  First release: purpose, contents, Meteor shower orbits
     1.1.0  2026-12-28T09:25:00-04:00  Added UniFi SD-WAN + overlay VPN bill of materials; purpose now covers network-planning tools
@@ -13,6 +13,7 @@
     1.5.0  2026-12-28T09:49:29-04:00  Added GPU partitioning scenarios; purpose now covers server and AI hardware; added Claude Pro referral link
     1.6.0  2026-12-28T09:53:22-04:00  Added Storage Spaces enclosure planner; purpose now covers storage hardware
     1.6.1  2026-12-28T09:58:45-04:00  Storage Spaces enclosure planner updated to v3.0.1, reworded for a general audience
+    1.7.0  2026-12-28T11:01:09-04:00  Added RAM-disk rig builder; purpose now covers small computers and internet speed testing
   To add a project: copy one <article> block and add one line to the <ol>.
 ====================================================================== -->
 <html lang="en">
@@ -20,7 +21,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Illustrations and demos</title>
-<meta name="description" content="Interactive illustrations, demos and planning tools by Wandering Cloud covering science, network engineering, server, storage and GPU hardware, household energy costs, vehicle running costs, and fitness and nutrition planning.">
+<meta name="description" content="Interactive illustrations, demos and planning tools by Wandering Cloud covering science, network engineering, server, storage, GPU and small-computer hardware, internet speed testing, household energy costs, vehicle running costs, and fitness and nutrition planning.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap">
 <style>
 /* Colours for light and dark */
@@ -55,7 +56,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
 <!-- Purpose of the site -->
 <header>
   <h1>Illustrations and demos</h1>
-  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects, choosing server, storage and AI hardware, and working out household energy and vehicle running costs. There is also a training and nutrition planner built around shift work. Each one runs in your browser, with nothing to install.</p>
+  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects, choosing server, storage, AI and small-computer hardware, testing internet speed, and working out household energy and vehicle running costs. There is also a training and nutrition planner built around shift work. Each one runs in your browser, with nothing to install.</p>
 </header>
 <main>
   <!-- Table of contents: one line per project -->
@@ -69,6 +70,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
       <li><a href="#shift-fat-loss-planner">Shift-cycle fat-loss planner</a>: a push / pull / lower strength split, a morning heavy-bag routine and calorie and protein targets, scheduled around a 24-hour shift every third day</li>
       <li><a href="#gpu-partitioning">GPU partitioning scenarios</a>: compare ways to share one graphics card between virtual machines or containers on Windows Server 2025 and Linux, with and without licence fees, including motherboard, power supply and cost</li>
       <li><a href="#storage-spaces-planner">Storage Spaces enclosure planner</a>: compare 16 USB, USB4, Thunderbolt and SAS drive enclosures for tiered Windows Storage Spaces on Server 2025, with 10 ready-made scenarios, capacity, speed and cost estimates, and a PowerShell script</li>
+      <li><a href="#ramdisk-rig-builder">RAM-disk rig builder</a>: choose a Raspberry Pi, Banana Pi, Orange Pi or Intel mini PC for internet speed testing, with idle and peak power, running cost from one minute to ten years, Trinidad and Tobago import cost, and 19 bandwidth testers combined into one script</li>
     </ol>
   </nav>
   <!-- Claude Pro referral link -->
@@ -150,10 +152,21 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
       <p class="meta">Version 3.0.1, 28 December 2026<br>Archive: <a href="archive/storage-spaces-planner/storage-spaces-planner_2026-12-28T09-38-17_v3.0.0.html">v3.0.0</a> · <a href="archive/storage-spaces-planner/storage-spaces-planner_2026-12-28T09-58-17_v3.0.1.html">v3.0.1</a></p>
     </div>
   </article>
+  <!-- Project: RAM-disk rig builder -->
+  <article id="ramdisk-rig-builder">
+    <a href="ramdisk-rig-builder/"><img src="ramdisk-rig-builder/preview.jpg" width="938" height="646" alt="Parts list with power bars beside a docked panel showing kWh, cost, an energy curve with a time slider and a checklist of selected items"></a>
+    <div>
+      <h3>RAM-disk rig builder</h3>
+      <p>A planner for a small computer that tests internet bandwidth and keeps downloads in memory instead of wearing out its SSD. Compare 11 boards and mini PCs, slide the run time from one minute to ten years, and read the watts, kilowatt-hours and electricity cost, including what it adds to a two-month T&amp;TEC bill.</p>
+      <p>The graph and a checklist of your selections sit in a panel that docks to any edge or floats, so changes show as you scroll. It also estimates the cost landed in Trinidad and Tobago, and combines 19 speed test sites, tools and apps, writing a Bash or PowerShell script for the command-line ones. Prices are in US dollars, mostly from December 2026. Some peak power figures are estimates and some add-on prices are placeholders, marked on the page. The scripts have not been run against live servers.</p>
+      <a class="open" href="ramdisk-rig-builder/">Open the rig builder</a>
+      <p class="meta">Version 2.1.0, 28 December 2026<br>Archive: <a href="archive/ramdisk-rig-builder/ramdisk-rig-builder_2026-12-28T10-38-00_v2.0.0.html">v2.0.0</a> · <a href="archive/ramdisk-rig-builder/ramdisk-rig-builder_2026-12-28T10-50-00_v2.1.0.html">v2.1.0</a></p>
+    </div>
+  </article>
 </main>
 <footer>Source and earlier versions are in the <a href="https://github.com/wanderingcloudclaudeai/illustrations-and-demos">GitHub repository</a>. <a href="https://claude.ai/referral/owq-SeFDOw">Try Claude Pro Free for a week</a> (referral link).</footer>
 </body>
 </html>
 <!-- ======================================================================
-  END     : 2026-12-28T09:58:45-04:00   Version 1.6.1
+  END     : 2026-12-28T11:01:09-04:00   Version 1.7.0
 ====================================================================== -->

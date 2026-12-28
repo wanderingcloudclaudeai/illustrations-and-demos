@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAM-Disk Rig Builder</title>
+<meta name="claude:search" content="Interactive buying guide and energy calculator for Raspberry Pi, Banana Pi, Orange Pi, Radxa and Intel mini PCs used as RAM-disk bandwidth test rigs. Pick boards, slide run time from one minute to ten years to see watts, kWh and electricity cost, estimate import taxes, and combine speed test sites into a script. A panel with the graph and a checklist docks to any edge or floats. Looks like a precision instrument.">
+<!-- RAM-Disk Rig Builder | VERSION 2.1.0 | START 2026-12-28T10:50:00-04:00
+     HISTORY
+     1.0.0 2026-12-19 Parts picker with import estimate.
+     2.0.0 2026-12-28 Idle/peak watts, run-time scale, energy cost, tester combinations and script
+                      generator. Prices re-checked against December 2026 listings. Import tax corrected.
+     2.1.0 2026-12-28 Two-month T&TEC bill marker and per-bill figures. Graph and checklist moved into a panel
+                      that docks left, right, top or bottom, floats, or sits in the page. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+/* Layout: one long time scale across the screen, readout above it, then parts, cost and testers as full-width bands. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#eceded);--dim:light-dark(#53565c,#a5a8ae);--line:light-dark(#bfc2c7,#3a3d42);--pan:light-dark(#f8f8f9,#1e2023);--hot:light-dark(#d94300,#ff6a26);--fill:#ff4f00;--deep:light-dark(#111214,#0a0b0c);--deepink:#f2f2f3;--deepdim:#a9acb2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:16px}section{padding-block:40px}
+h1,h2{font-weight:500;line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}h1{font-size:clamp(30px,4.5vw,42px)}h2{font-size:clamp(25px,3.5vw,34px)}h3{font-size:17px;font-weight:600;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}.dim,small{color:var(--dim);font-size:14px}a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}button,.in,select{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:4px;padding:6px 12px}button{cursor:pointer}button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}:focus-visible{outline:3px solid var(--fill);outline-offset:2px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--fill);flex:none;margin:0}.row{display:flex;flex-wrap:wrap;gap:8px}.n{font-variant-numeric:tabular-nums}
+label.f{display:block;font-size:14px;color:var(--dim)}label.f .in,label.f select{display:block;width:100%;font-size:16px;color:var(--ink);margin-top:4px}
+pre,.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="main">
+
+<style>
+#power{padding-top:28px}.read{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:20px;margin:22px 0 14px;align-items:end}.read b{display:block;font-weight:500;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.02em}.read div:first-child b{font-size:clamp(38px,6vw,68px);color:var(--hot)}.read span{font-size:14px;color:var(--dim)}
+#curve{display:block;width:100%;height:210px}#time{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block;cursor:ew-resize}
+#time::-webkit-slider-runnable-track{height:2px;background:var(--ink)}#time::-moz-range-track{height:2px;background:var(--ink)}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:38px;margin-top:-18px;background:var(--fill);border:0;border-radius:2px}#time::-moz-range-thumb{width:16px;height:38px;background:var(--fill);border:0;border-radius:2px}
+#ticks{position:relative;height:48px;margin-inline:8px;font-size:13px;color:var(--dim)}#ticks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}#ticks i.m{height:13px;background:var(--ink)}#ticks span{position:absolute;top:15px;transform:translateX(-50%);white-space:nowrap}#ticks span:first-of-type{transform:none}#ticks .z{transform:translateX(-100%)}
+.ctl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-top:14px;align-items:end}#duty{width:100%;height:44px;accent-color:var(--fill);display:block}
+@container (max-width:700px){.read{grid-template-columns:1fr 1fr}.read div:first-child{grid-column:1/-1}.ctl{grid-template-columns:1fr}#ticks .x{display:none}}
+</style>
+<section id="power"><div class="w">
+<h1>RAM-disk rig builder</h1>
+<p>Tick parts and testers as you scroll. The panel keeps the graph and your checklist in view. Drag it by its title bar: near an edge it snaps, anywhere else it floats.</p>
+<div id="slot"></div>
+<div class="ctl"><label class="f" for="duty"><span id="dutyT"></span><input type="range" id="duty" min="0" max="100" step="1"></label>
+<label class="f" for="tar">T&amp;TEC rate for these units<select id="tar"></select></label>
+<label class="f" for="rate">TT$ per kWh, all in<input class="in n" id="rate" type="number" min="0" step="0.01"></label></div>
+<p class="dim" style="margin-top:14px">The scale is logarithmic from one minute to two months, then linear in quarter years up to ten years. A new device adds units at the top of your bill, so choose the highest band your household already reaches. T&amp;TEC bills every two months, marked in orange on the scale. The Renewable Energy Surcharge applies from 1 January 2027 above 2,000 kWh per two-month bill.</p>
+</div></section>
+
+<style>
+#parts{background:var(--pan)}.dev{display:grid;grid-template-columns:22px minmax(0,1.7fr) minmax(0,1.5fr) 170px 122px;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.dev strong{font-weight:600;display:block}.dev small{display:block}.dev.on strong{color:var(--hot)}
+.bar{position:relative;height:12px;background:var(--bg);margin-bottom:5px}.bar i{position:absolute;top:0;bottom:0;background:var(--ink)}.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--fill)}
+.q{display:flex;align-items:center;gap:4px}.q button{width:40px;padding:0}.q span{min-width:24px;text-align:center}.pr{width:100%;font-size:16px}
+#f{margin:16px 0}@container (max-width:760px){.dev{grid-template-columns:22px 1fr 1fr}.dev>.d,.dev>.p{grid-column:2/-1}.dev>.pc{grid-column:2}.dev>.q{justify-content:end}}
+</style>
+<section id="parts"><div class="w"><h2>Parts, prices and draw</h2>
+<p>Memory prices have soared this year, so the older advice about 16 GB boards no longer holds. Every price is editable: type in the quote you actually get.</p>
+<div class="row" id="f"></div>
+<p class="dim">Bars run from idle to peak on one 0 to 40 W scale. The orange line is the average at your load setting.</p>
+<div id="list"></div></div></section>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}@container (max-width:800px){.two{grid-template-columns:1fr}}.tax{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:14px 0}.sum>*{padding-bottom:6px;border-bottom:1px solid var(--line)}.sum .t{font-size:22px;font-weight:500;border:0}
+</style>
+<section id="cost"><div class="w two"><div><h2>Landed cost</h2>
+<p>Computers enter Trinidad and Tobago at 0% duty. Online purchase tax is charged on cost plus freight, then VAT on the lot. Parts classed as something else can attract duty, so change the rate if your broker says so.</p>
+<div class="tax"><label class="f" for="ship">Shipping and insurance, US$<input class="in n" id="ship" type="number" min="0"></label><label class="f" for="dutyr">Import duty, %<input class="in n" id="dutyr" type="number" min="0"></label><label class="f" for="opt">Online purchase tax, %<input class="in n" id="opt" type="number" min="0"></label><label class="f" for="vat">VAT, %<input class="in n" id="vat" type="number" min="0"></label></div></div>
+<div><h3>Build sheet</h3><div class="sum n" id="sum"></div><div class="row"><button id="copyB">Copy build sheet</button><button id="reset">Reset to starting rig</button></div><p class="dim" id="msgB" role="status" style="margin-top:8px"></p></div></div></section>
+
+<style>
+#test{background:var(--deep);color:var(--deepink);--dim:var(--deepdim);--line:#44474d;--pan:#1f2124;--hot:#ff6a26;--ink:#f2f2f3;--bg:#111214}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));column-gap:32px}.t{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}.t label{font-weight:600}.t p{font-size:14px;margin:2px 0;color:var(--dim)}.t a{font-size:14px;overflow-wrap:anywhere}
+.set{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 10px}@container (max-width:700px){.set{grid-template-columns:1fr 1fr}}
+#code{background:#1f2124;padding:16px;font:13px/1.55 ui-monospace,Consolas,monospace;max-height:520px;overflow:auto;margin:12px 0;tab-size:2}
+</style>
+<section id="test"><div class="w"><h2>Bandwidth testers, combined</h2>
+<p>No single tester shows the whole picture. Tick any mix, or start from a set. Command-line tools go into one script; sites and apps open from their links.</p>
+<div class="row" id="sets"></div><div class="row" id="kinds" style="margin:12px 0 18px"></div><div class="tg" id="tl"></div>
+<div class="set"><label class="f" for="mb">Link speed, Mbps<input class="in n" id="mb" type="number" min="1"></label><label class="f" for="sec">Seconds per test<input class="in n" id="sec" type="number" min="5"></label><label class="f" for="st">Parallel streams<input class="in n" id="st" type="number" min="1" max="64"></label><label class="f" for="os">Script for<select id="os"><option value="sh">Linux Bash</option><option value="ps">Windows PowerShell</option></select></label></div>
+<p id="fit"></p>
+<div class="row"><button id="copyS">Copy script</button><span class="dim" id="msgS" role="status" style="align-self:center"></span></div><pre id="code" tabindex="0"></pre>
+<p class="dim">An EdgeRouter balances WANs per connection. One stream only ever uses one WAN, so use eight or more to see the combined figure, and expect it to vary between runs.</p>
+</div></section>
+
+<section id="src"><div class="w two"><div><h2>What the figures rest on</h2><p>Mini PC, Raspberry Pi and BPI-F3 wattages are published measurements. Orange Pi 5 Plus, ROCK 5B and BPI-M7 idle figures borrow from the ROCK 5T, which uses the same chip. Their peaks are estimates. Add a fast SSD, USB devices or a poor power supply and the real number rises.</p><p>A kill-a-watt style meter on your own unit beats every number here.</p></div><div id="srcs" class="dim"></div></div></section>
+</div><!-- /main -->
+
+<style>
+#main{container-type:inline-size}#ghost{position:fixed;z-index:49;background:var(--fill);opacity:.22;pointer-events:none}
+#dock{container-type:inline-size;background:var(--pan);color:var(--ink);display:flex;flex-direction:column}
+#dock:not(.page){position:fixed;z-index:50;border:1px solid var(--ink);box-shadow:0 6px 28px rgb(0 0 0/.22)}
+#dock.right{inset:0 0 0 auto;width:var(--dw)}#dock.left{inset:0 auto 0 0;width:var(--dw)}#dock.top{inset:0 0 auto 0;height:var(--dh)}#dock.bottom{inset:auto 0 0 0;height:var(--dh)}#dock.float{width:var(--fw);height:var(--fh);left:var(--fx);top:var(--fy)}
+#dock.min{height:auto!important}#dock.min.left,#dock.min.right{bottom:auto}#dock.min .db,#dock.min #size{display:none}
+body.right #main{margin-right:var(--dw)}body.left #main{margin-left:var(--dw)}body.top #main{margin-top:var(--dh)}body.bottom #main{margin-bottom:var(--dh)}
+#bar{display:flex;align-items:center;gap:4px;padding:5px 6px 5px 12px;background:var(--deep);color:var(--deepink);flex:none}#dock:not(.page) #bar{cursor:grab;touch-action:none;user-select:none}
+#bar strong{flex:1;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bar button{width:34px;min-height:34px;padding:0;background:none;border:1px solid transparent;color:inherit;display:grid;place-items:center;flex:none}#bar button:hover{border-color:var(--deepdim)}#bar button[aria-pressed=true]{background:var(--fill);color:#111}
+#bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5}#bar svg .s{fill:currentColor;stroke:none}
+.db{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}.gp{padding:12px 14px 6px;display:flex;flex-direction:column;flex:none}.cl{padding:10px 14px 16px;border-top:1px solid var(--line);flex:1 0 auto}
+#dock .read{grid-template-columns:1fr 1.25fr 1fr;gap:6px 12px;margin:0 0 6px;align-items:start}#dock .read b{font-size:17px}#dock .read div:first-child b{font-size:32px}#dock .read span{font-size:13px;line-height:1.35;display:block}
+#dock #curve{height:170px}#per{font-size:14px;margin:0}.gp>*{flex:none}#delta{font-size:14px;min-height:21px;margin:0;color:var(--hot);font-weight:600}
+#jump{flex-wrap:nowrap;padding-bottom:8px}#jump button{flex:none;min-height:38px;font-size:14px;padding:4px 10px}#ticks .y{top:31px;color:var(--hot);font-weight:600}#ticks i.b{height:30px;width:2px;background:var(--fill)}
+#dock.top .db,#dock.bottom .db,#dock.page .db{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);overflow:hidden}#dock.top .gp,#dock.bottom .gp{overflow-y:auto}#dock.top .cl,#dock.bottom .cl{overflow-y:auto;border-top:0;border-left:1px solid var(--line)}
+#dock.top #curve,#dock.bottom #curve{flex:1 0 66px;height:66px}#dock.page{border:1px solid var(--line);margin-block:18px}#dock.page #curve{height:210px}#dock.page .cl{border-top:0;border-left:1px solid var(--line)}
+.ck{display:grid;grid-template-columns:22px 1fr auto 34px;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.ck label{line-height:1.25}.ck small{grid-column:2/4;font-size:13px}.ck.off label{text-decoration:line-through;color:var(--dim)}.ck button{min-height:34px;width:34px;padding:0;border-color:transparent;background:none}.ck .rm{grid-row:1/3;grid-column:4}
+.mq{display:flex;align-items:center;gap:2px;font-size:14px}.mq button{width:30px;border-color:var(--line)}.cl h3{margin:12px 0 2px;font-size:15px}.cl h3:first-child{margin-top:0}.lt{display:flex;justify-content:space-between;gap:10px;padding-top:10px;font-weight:600}
+#size{position:absolute;touch-action:none;background:transparent;z-index:2}#size:hover,#size:focus-visible{background:var(--fill)}#dock.page #size{display:none}#dock.right #size{left:-4px;top:0;bottom:0;width:8px;cursor:ew-resize}#dock.left #size{right:-4px;top:0;bottom:0;width:8px;cursor:ew-resize}#dock.top #size{bottom:-4px;left:0;right:0;height:8px;cursor:ns-resize}#dock.bottom #size{top:-4px;left:0;right:0;height:8px;cursor:ns-resize}#dock.float #size{right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--fill) 50%)}
+@container (min-width:900px){#dock .db .read{grid-template-columns:1.9fr 1fr 1.1fr 1fr}#dock .read div:first-child{grid-column:auto}#dock .read b{font-size:21px}.say{display:flex;gap:16px;flex-wrap:wrap}}
+@media(max-width:699px){#dock.top .db,#dock.bottom .db,#dock.page .db{display:flex;overflow-y:auto}#dock.top .gp,#dock.bottom .gp,#dock.top .cl,#dock.bottom .cl{overflow:visible;border-left:0}#dock .cl{border-left:0!important;border-top:1px solid var(--line)!important}#dock.top #curve,#dock.bottom #curve{flex:none;height:84px}#dock .read span{line-height:1.2}#dock .gp{padding-top:8px}#bar button{width:42px;min-height:42px}#bar .wide{display:none}#dock:not(.page) #bar{cursor:default;touch-action:auto}}
+</style>
+<aside id="dock" aria-label="Energy graph and checklist">
+<div id="bar"><strong id="ttl" class="n"></strong></div>
+<div class="db"><div class="gp">
+<div class="read n"><div><b id="rK">0</b><span id="rKt"></span></div><div><b id="rW">0</b><span id="rWt"></span></div><div><b id="rR">0</b><span>idle to peak draw</span></div><div><b id="rC">0</b><span id="rCt"></span></div></div>
+<div class="say"><p id="per" class="n"></p><p id="delta" class="n" role="status"></p></div>
+<svg id="curve" role="img" aria-label="Cumulative energy against run time"></svg>
+<label for="time" style="position:absolute;clip-path:inset(50%)">Run time</label>
+<input type="range" id="time" min="0" step="1"><div id="ticks" aria-hidden="true"></div>
+<div class="row scroll" id="jump"></div></div>
+<div class="cl" id="cl"></div></div>
+<div id="size" role="separator" tabindex="0" aria-label="Resize panel with the arrow keys"></div>
+</aside><div id="ghost" hidden></div>
+
+<script>
+{
+// ---------- DATA ----------
+// w: [idle, peak]; q: m = measured on that machine, s = measured on a sibling, e = estimate
+const D=[
+{id:'n150',k:'x86',n:'Beelink Mini S13, Intel N150',ram:16,net:'2 × 2.5GbE',p:309,pn:'Amazon, 25 Dec 2026. 500 GB SSD included',w:[8.9,31.6],q:'s',qn:'measured on Beelink EQ14, same chip',best:1},
+{id:'n100',k:'x86',n:'Beelink Mini S12 Pro, Intel N100',ram:16,net:'1 port, check speed',p:350,pn:'list price, Dec 2026. SSD included',w:[8.8,32.2],q:'m',qn:'measured'},
+{id:'n305',k:'x86',n:'CWWK F8 barebone, Core i3-N305',ram:32,net:'4 × 2.5GbE',p:380.14,pn:'barebone, sold out Dec 2026. Needs RAM and SSD',w:[13,40],q:'s',qn:'measured on N305 router with 10G ports'},
+{id:'opi8',k:'arm',n:'Orange Pi 5 Plus 8 GB',ram:8,net:'2 × 2.5GbE',p:225,pn:'Amazon, Dec 2026, limited stock',w:[3.9,12],q:'e',qn:'idle from ROCK 5T, peak estimated'},
+{id:'opi16',k:'arm',n:'Orange Pi 5 Plus 16 GB',ram:16,net:'2 × 2.5GbE',p:355,pn:'Amazon, Dec 2026, limited stock',w:[3.9,12],q:'e',qn:'idle from ROCK 5T, peak estimated'},
+{id:'pi8',k:'arm',n:'Raspberry Pi 5 8 GB',ram:8,net:'1 × 1GbE',p:175,pn:'official list price',w:[3,8.8],q:'s',qn:'measured on the 4 GB board'},
+{id:'pi16',k:'arm',n:'Raspberry Pi 5 16 GB',ram:16,net:'1 × 1GbE',p:385,pn:'official list price since 2 Nov 2026',w:[3,8.8],q:'s',qn:'measured on the 4 GB board'},
+{id:'pi4',k:'arm',n:'Raspberry Pi 4 8 GB',ram:8,net:'1 × 1GbE',p:165,pn:'official list, $10 under the Pi 5',w:[2.7,6.2],q:'s',qn:'published Pi 4 figures'},
+{id:'m7',k:'arm',n:'Banana Pi BPI-M7 8 GB',ram:8,net:'2 × 2.5GbE',p:389.9,pn:'Amazon, 14 Dec 2026. 64 GB eMMC included',w:[3.9,12],q:'e',qn:'idle from ROCK 5T, peak estimated'},
+{id:'f3',k:'arm',n:'Banana Pi BPI-F3 16 GB, RISC-V',ram:16,net:'2 × 1GbE',p:182.4,pn:'undated listing, confirm first',w:[4.3,7.1],q:'m',qn:'measured'},
+{id:'r5',k:'arm',n:'Radxa ROCK 5B 16 GB',ram:16,net:'1 × 2.5GbE',p:219,pn:'April 2026 price. Newer 5B+ is sold out',w:[3.9,12],q:'e',qn:'idle from ROCK 5T, peak estimated'},
+{id:'so',k:'acc',n:'32 GB DDR5-4800 SODIMM, single module',p:480,pn:'Newegg, about 28 Dec 2026',w:[0,0],qn:'counted in the mini PC figure'},
+{id:'ssd',k:'acc',n:'NVMe SSD, 256 GB',p:60,pn:'placeholder, not checked',w:[.5,4],q:'e',qn:'estimate'},
+{id:'hat',k:'acc',n:'NVMe HAT for Pi 5',p:20,pn:'placeholder, not checked',w:[.1,.3],q:'e',qn:'estimate'},
+{id:'psu',k:'acc',n:'27 W USB-C power supply',p:14,pn:'placeholder, not checked',w:[0,0],qn:'losses not included'},
+{id:'sd',k:'acc',n:'A2 microSD, 64 GB',p:15,pn:'placeholder, not checked',w:[.1,.3],q:'e',qn:'estimate'},
+{id:'fan',k:'acc',n:'Case with fan',p:18,pn:'placeholder, not checked',w:[.3,1],q:'e',qn:'estimate'}];
+const T=[
+{id:'ookla',k:'CLI',n:'Speedtest CLI by Ookla',u:'https://www.speedtest.net/apps/cli',d:'Many streams to a nearby server. Closest to the figure your ISP quotes.'},
+{id:'curl',k:'CLI',n:'Parallel curl, Leaseweb Miami',u:'https://kb.leaseweb.com/network/link-speeds',d:'Raw HTTP download, thrown away as it arrives. Touches no disk.'},
+{id:'iperf',k:'CLI',n:'iperf3 to a public server',u:'https://github.com/R0GGER/public-iperf3-servers',d:'Pure TCP throughput. Public servers are often busy, so retry or pick another.'},
+{id:'libre',k:'CLI',n:'LibreSpeed CLI',u:'https://github.com/librespeed/speedtest-cli',d:'Open source, with servers you can host yourself.'},
+{id:'ndt',k:'CLI',n:'M-Lab NDT7 client',u:'https://github.com/m-lab/ndt7-client-go',d:'One stream only. Shows loss and window limits that multi-stream tests hide.'},
+{id:'fastc',k:'CLI',n:'fast-cli (Netflix)',u:'https://github.com/sindresorhus/fast-cli',d:'Fast.com from a terminal. Drives a headless browser, so it is heavy on small boards.'},
+{id:'yt',k:'CLI',n:'yt-dlp to a RAM disk',u:'https://github.com/yt-dlp/yt-dlp',d:'Real YouTube path. The only one here that writes files, so it needs the RAM disk.'},
+{id:'cf',k:'Site',n:'Cloudflare Speed Test',u:'https://speed.cloudflare.com',d:'Download, upload, jitter and latency while loaded.'},
+{id:'fast',k:'Site',n:'Fast.com',u:'https://fast.com',d:'Speed to Netflix. A gap against Ookla points at peering or shaping.'},
+{id:'web',k:'Site',n:'Speedtest.net',u:'https://www.speedtest.net',d:'Browser version, with a single or multi connection switch.'},
+{id:'wave',k:'Site',n:'Waveform bufferbloat test',u:'https://www.waveform.com/tools/bufferbloat',d:'Grades latency under load. The useful one for gaming and calls.'},
+{id:'mlab',k:'Site',n:'M-Lab Speed Test',u:'https://speed.measurementlab.net',d:'Single stream, with published open data.'},
+{id:'tmn',k:'Site',n:'TestMy.net',u:'https://testmy.net',d:'Independent servers, automatic repeat tests and history.'},
+{id:'som',k:'Site',n:'SpeedOf.Me',u:'https://speedof.me',d:'Growing sample sizes, which shows how a link ramps up.'},
+{id:'npf',k:'Site',n:'nPerf',u:'https://www.nperf.com',d:'Adds browsing and streaming tests.'},
+{id:'okapp',k:'App',n:'Speedtest apps',u:'https://www.speedtest.net/apps',d:'Windows, macOS, Android and iOS. Avoids browser overhead.'},
+{id:'wm',k:'App',n:'Ubiquiti WiFiman',u:'https://wifiman.com',d:'Separates Wi-Fi limits from WAN limits. Run it before blaming the ISP.'},
+{id:'ost',k:'App',n:'OpenSpeedTest, self-hosted',u:'https://openspeedtest.com',d:'Runs on the rig itself. Tests your LAN and Wi-Fi without the internet.'},
+{id:'trk',k:'App',n:'Speedtest Tracker',u:'https://github.com/alexjustesen/speedtest-tracker',d:'Scheduled tests with graphs, in Docker. Good for a rig left running.'}];
+const SETS={'Fill the link':['ookla','curl','iperf'],'YouTube and Netflix path':['yt','fast','fastc'],'Lag under load':['wave','cf','ookla'],'Single against multi stream':['ndt','ookla','mlab'],'Home network only':['ost','wm'],'Leave it running':['trk','ookla']};
+const TAR=[['First 400 kWh',.26*1.125],['401 to 1,000 kWh',.32*1.125],['Over 1,000 kWh',.37*1.125],['2,001 to 2,700, from Jan 2027',.37*1.125+.85],['Over 6,000, from Jan 2027',.37*1.125+1.7]];
+const SRC=[['Pi 5 prices','https://www.engadget.com/2332116/raspberry-pi-5-price-increase/'],['Orange Pi and ROCK prices','https://raspberry.tips/en/raspberrypi-tutorials/raspberry-pi-alternatives-2026-orange-pi-5-rock-5b-odroid-n2-compared'],['BPI-M7 price','https://trackpin.co/p/B0CTTLBYZK'],['N150 price','https://budgetbuzz.deals/product/B09LC9JWVQ/beelink-mini-pc-mini-s13-intel-twin-lake-n150-upgraded-n100-4c4t-b09lc9jwvq/'],['N305 price','https://computingforgeeks.com/best-pfsense-opnsense-hardware/'],['N100 and N150 power','https://www.starryhope.com/minipcs/intel-n100-vs-n150/'],['N305 power','https://www.servethehome.com/intel-core-i3-n305-and-n100-2-port-10g-2-port-2-5gbe-appliance/4/'],['Pi 5 power','https://raspberry.tips/?p=9083'],['BPI-F3 and ROCK 5T power','https://www.linuxlinks.com/radxa-rock-5t-single-board-computer-running-linux-power-consumption/4/'],['T&TEC tariff','https://ttec.co.tt/tariffs-2/'],['Surcharge now law','https://news.tringlobe.com/t-tec-electricity-surcharge-now-law-takes-effect-on-january-1/'],['Import tax method','https://www.finance.gov.tt/wp-content/uploads/2020/07/Press-Release-Calculation-of-Duties-and-Taxes-on-Online-Purchases-Final.pdf']];
+// ---------- TIME SCALE (hours): roughly log to 2 months, then linear quarter years ----------
+const Y=8766,S=[];const add=(a,m,u)=>a.forEach(v=>S.push({h:v*m,l:v+' '+u+(v===1?'':'s')}));
+add([1,2,5,10,15,30,45],1/60,'minute');add([1,2,3,6,12,18],1,'hour');add([1,2,3,4,5,6],24,'day');add([1,2,3],168,'week');add([1,2],Y/12,'month');
+for(let i=1;i<=40;i++){const y=Math.floor(i/4),f=['','¼','½','¾'][i%4];S.push({h:i*Y/4,q:i,l:i<4?i*3+' months ('+f+' year)':y+f+(i===4?' year':' years')})}
+const at=l=>S.findIndex(s=>s.l===l);
+// ---------- STATE ----------
+const start=()=>({sel:{n150:1},price:{},ti:at('1 year'),duty:25,tar:2,rate:+TAR[2][1].toFixed(3),ship:40,dutyr:0,opt:7,vat:12.5,f:'all',kind:'All',t:['ookla','curl','iperf'],mb:100,sec:30,st:8,os:'sh',pin:['p:n150','t:ookla','t:curl','t:iperf'],dock:'right',min:false,dw:390,dh:356,fw:400,fh:600,fx:60,fy:60});
+let s=start();const $=i=>document.getElementById(i),KEY='rig2';
+// Load saved choices; a save from version 2.0.0 has no checklist, so build one from its selections
+const load=d=>{Object.assign(s,d);if(!d.pin)s.pin=[...Object.keys(s.sel).map(i=>'p:'+i),...s.t.map(i=>'t:'+i)]};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.sel)load(d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const num=v=>Math.max(0,parseFloat(v)||0),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fx=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sig=v=>v===0?'0':v>=1000?fx(v,0):v>=100?fx(v,1):v>=1?fx(v,2):v>=.001?v.toFixed(4):v.toFixed(6);
+const W=v=>fx(v,1)+' W',price=d=>s.price[d.id]??d.p,avg=w=>w[0]+(w[1]-w[0])*s.duty/100;
+const chosen=()=>D.filter(d=>s.sel[d.id]);const tot=()=>chosen().reduce((a,d)=>[a[0]+d.w[0]*s.sel[d.id],a[1]+d.w[1]*s.sel[d.id]],[0,0]);
+const usd=v=>'US$'+fx(v,2),ram=()=>Math.max(0,...chosen().map(d=>(d.ram||0)*.7));
+// ISO 8601 in Trinidad time (UTC-04:00, no daylight saving)
+const iso=()=>new Date(Date.now()-144e5).toISOString().slice(0,19)+'-04:00',stamp=()=>iso().replace(/:/g,'-').replace(/-04-00$/,'-0400');
+// ---------- POWER ----------
+function power(){const w=tot(),a=avg(w),p=S[s.ti],k=a*p.h/1000;
+$('rK').textContent=sig(k)+' kWh';$('rKt').textContent='over '+p.l+', between '+sig(w[0]*p.h/1000)+' idle and '+sig(w[1]*p.h/1000)+' flat out';
+$('rW').textContent=W(a);$('rWt').textContent='average, or '+(a/1000).toFixed(4)+' kW';$('rR').textContent=fx(w[0],1)+' to '+W(w[1]);
+const c=k*s.rate;$('rC').textContent='TT$'+(c<.01&&c>0?c.toFixed(5):fx(c,2));$('rCt').textContent='electricity over '+p.l;
+$('per').textContent='Each T&TEC bill: '+sig(a*1.461)+' kWh and TT$'+fx(a*1.461*s.rate,2)+'';$('ttl').textContent=s.min?sig(k)+' kWh, TT$'+fx(c,2):'Energy and checklist';
+$('dutyT').textContent='Time at peak load: '+s.duty+'%, idle the rest';$('time').value=s.ti;$('time').setAttribute('aria-valuetext',p.l);
+document.querySelectorAll('#jump button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===s.ti));
+const v=$('curve'),X=v.clientWidth,H=v.clientHeight||170,x=i=>8+i*(X-16)/(S.length-1);if(!X)return;
+if(!w[1]){v.innerHTML='<text x="8" y="105" fill="var(--dim)" font-size="15">Tick a board below to see its energy use.</text>';return}
+const lo=Math.floor(Math.log10(Math.max(w[0],.1)*S[0].h/1000)),hi=Math.ceil(Math.log10(w[1]*S.at(-1).h/1000)),y=e=>H-20-(Math.log10(Math.max(e,10**lo))-lo)/(hi-lo)*(H-42);
+const pt=(q,r)=>(r?[...S.keys()].reverse():[...S.keys()]).map(i=>x(i).toFixed(1)+','+y(q*S[i].h/1000).toFixed(1)).join(' ');
+let g='';const g2=H<80?hi-lo:H<150?4:2;for(let e=lo;e<=hi;e+=g2)g+=`<line x1="8" x2="${X-8}" y1="${y(10**e)}" y2="${y(10**e)}" stroke="var(--line)"/><text x="${X-8}" text-anchor="end" y="${y(10**e)+(e+g2>hi?-5:15)}" font-size="13" fill="var(--dim)">${e<0?(10**e).toFixed(-e):fx(10**e,0)} kWh</text>`;
+v.innerHTML=g+`<polygon points="${pt(w[1])} ${pt(w[0],1)}" fill="var(--ink)" opacity=".16"/><polyline points="${pt(a)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${x(s.ti)}" x2="${x(s.ti)}" y1="0" y2="${H}" stroke="var(--fill)" stroke-width="2"/><circle cx="${x(s.ti)}" cy="${y(k)}" r="6" fill="var(--fill)"/>`}
+// ---------- PARTS ----------
+function parts(){const F={all:'Everything',x86:'Intel mini PCs',arm:'Pi and other boards',acc:'Add-ons'};
+$('f').innerHTML=Object.entries(F).map(([k,l])=>`<button data-f="${k}" aria-pressed="${s.f===k}">${l}</button>`).join('');
+$('list').innerHTML=D.filter(d=>s.f==='all'||d.k===s.f).map(d=>{const o=s.sel[d.id]||0,P=v=>v/40*100;return`<div class="dev ${o?'on':''}"><input type="checkbox" id="c-${d.id}" data-c="${d.id}" ${o?'checked':''}><label class="d" for="c-${d.id}"><strong>${esc(d.n)}${d.best?', best value':''}</strong><small>${d.ram?d.net+', RAM disk up to '+fx(d.ram*.7,1)+' GB':esc(d.pn)}</small></label><div class="p n"><div class="bar"><i style="left:${P(d.w[0])}%;width:${P(d.w[1]-d.w[0])}%"></i>${d.w[1]?`<u style="left:${P(avg(d.w))}%"></u>`:''}</div><small>${d.w[1]?d.w[0]+' W idle, '+d.w[1]+' W peak, '+d.qn:d.qn}</small></div><div class="pc"><input class="in pr n" type="number" min="0" step="0.01" id="p-${d.id}" data-p="${d.id}" value="${price(d)}" aria-label="Price in US dollars, ${esc(d.n)}">${d.ram?`<small>${esc(d.pn)}</small>`:'<small>US$</small>'}</div><div class="q n"><button data-q="${d.id}" data-v="-1" aria-label="One fewer ${esc(d.n)}">−</button><span>${o}</span><button data-q="${d.id}" data-v="1" aria-label="One more ${esc(d.n)}">+</button></div></div>`}).join('')}
+// ---------- COST ----------
+function bill(){const g=chosen().reduce((a,d)=>a+price(d)*s.sel[d.id],0),cif=g?g+s.ship:0,du=cif*s.dutyr/100,op=cif*s.opt/100,va=(cif+du+op)*s.vat/100;return{g,cif,du,op,va,t:cif+du+op+va}}
+function cost(){const b=bill(),r=chosen().map(d=>[d.n+(s.sel[d.id]>1?' × '+s.sel[d.id]:''),usd(price(d)*s.sel[d.id])]);
+if(!r.length){$('sum').innerHTML='<span class="t">Nothing selected yet</span><span></span>';return}
+r.push(['Shipping and insurance',usd(s.ship)],['Duty '+s.dutyr+'%',usd(b.du)],['Online purchase tax '+s.opt+'%',usd(b.op)],['VAT '+s.vat+'%',usd(b.va)]);
+$('sum').innerHTML=r.map(([a,c])=>`<span>${esc(a)}</span><span>${c}</span>`).join('')+`<span class="t">Landed</span><span class="t">${usd(b.t)}</span>`}
+// ---------- TESTERS ----------
+function script(){const L=[],ps=s.os==='ps',e=ps?'ps1':'sh',st=stamp(),i=iso(),on=T.filter(t=>t.k==='CLI'&&s.t.includes(t.id)),has=k=>s.t.includes(k),P=(...a)=>L.push(...a);
+const N=Math.max(1,Math.round(s.st)),X=Math.max(5,Math.round(s.sec)),url='https://speedtest.mia11.us.leaseweb.net/10000mb.bin';
+if(!ps)P('#!/usr/bin/env bash');
+P('# ============================================================','# File:    bandwidth-combo_v1.0.0_'+st+'.'+e,'# Version: 1.0.0','# History: 1.0.0  '+i+'  Generated by RAM-Disk Rig Builder','# START:   '+i,'# Runs:    '+(on.map(t=>t.n).join(', ')||'no command-line testers selected'),'# ============================================================','');
+if(ps){P('# Also look in the current folder, where a portable yt-dlp.exe may sit','$env:Path += ";$PWD"','# Seconds each time-limited test runs','$Seconds = '+X,'# Parallel connections; each one can land on a different WAN','$Streams = '+N,'# Returns true when a program is installed, and says so when it is not','function Test-Tool($Name) {','  if (Get-Command $Name -ErrorAction SilentlyContinue) { return $true }','  Write-Warning "$Name not found, skipping"; return $false','}','Write-Host "[START] $(Get-Date -Format o)"','')}
+else P('# Stop on unset variables; keep going if one tester fails','set -u','# Seconds each time-limited test runs','SECS='+X,'# Parallel connections; each one can land on a different WAN','STREAMS='+N,'# Succeeds when a program is installed, and says so when it is not','have() { command -v "$1" >/dev/null 2>&1 || { echo "[SKIP] $1 not found"; return 1; }; }','echo "[START] $(date --iso-8601=seconds)"','');
+const cmd=(id,title,note,tool,c)=>{if(!has(id))return;P('# --- '+title+' ---','# '+note);if(ps)P('Write-Host "`n== '+title+' =="','if (Test-Tool "'+tool+'") {','  & '+c,'}','');else P('echo; echo "== '+title+' =="','if have '+tool+'; then','  '+c,'fi','')};
+cmd('ookla','Ookla Speedtest','Needs the official Ookla package, not the older Python speedtest-cli','speedtest','speedtest --accept-license --accept-gdpr');
+if(has('curl')){P('# --- Parallel curl download ---','# Every byte is discarded, so nothing reaches the SSD');
+if(ps)P('Write-Host "`n== Parallel curl =="','# Large public test file in Miami','$Url = "'+url+'"','# One background job per stream; each returns its average bytes per second','$Jobs = 1..$Streams | ForEach-Object {','  Start-Job -ArgumentList $Url, $Seconds -ScriptBlock {','    param($u, $t)','    & curl.exe -s -o NUL --max-time $t -w "%{speed_download}" $u','  }','}','# Wait for all streams, add them up, convert bytes to megabits','$Sum = ($Jobs | Wait-Job | Receive-Job | ForEach-Object { [double]$_ } | Measure-Object -Sum).Sum','# Remove the finished jobs','$Jobs | Remove-Job','Write-Host ("Combined: {0:N1} Mbps" -f ($Sum * 8 / 1e6))','');
+else P('echo; echo "== Parallel curl =="','# Large public test file in Miami','URL="'+url+'"','if have curl; then','  # Each stream prints its average bytes per second; awk adds them and converts to megabits','  for _ in $(seq "$STREAMS"); do','    curl -s -o /dev/null --max-time "$SECS" -w "%{speed_download}\\n" "$URL" &','  done | awk \'{ s += $1 } END { printf "Combined: %.1f Mbps\\n", s * 8 / 1e6 }\'','fi','')}
+if(has('iperf')){const c=(r)=>'iperf3 -c nyc.speedtest.clouvider.net -p 5200 -P '+(ps?'$Streams':'"$STREAMS"')+' -t '+(ps?'$Seconds':'"$SECS"')+r;cmd('iperf','iperf3 download','If the server is busy, change the port to any from 5200 to 5209','iperf3',c(' -R'));cmd('iperf','iperf3 upload','Same server, other direction','iperf3',c(''))}
+cmd('libre','LibreSpeed','Picks the nearest LibreSpeed server by itself','librespeed-cli','librespeed-cli');
+cmd('ndt','M-Lab NDT7','Single connection, so it uses one WAN only','ndt7-client','ndt7-client');
+cmd('fastc','Fast.com','Install with: npm install --global fast-cli','fast','fast --upload');
+if(has('yt')){P('# --- yt-dlp ---','# Video stream only, so there is no merge step needing double the space');const v='https://www.youtube.com/watch?v=5USuekk16e0';
+if(ps)P('Write-Host "`n== yt-dlp =="','# Change this to a RAM drive such as R:\\bwtest to keep it off the SSD','$Scratch = Join-Path $env:TEMP "bwtest"','if (Test-Tool "yt-dlp") {','  # Start yt-dlp, let it run for the set time, then stop it and anything it started','  $p = Start-Process yt-dlp -PassThru -NoNewWindow -ArgumentList "-N $Streams -f bv* --no-part -P `"$Scratch`" -o test.%(ext)s '+v+'"','  if (-not $p.WaitForExit($Seconds * 1000)) { taskkill /PID $p.Id /T /F | Out-Null }','  # Delete whatever was downloaded','  Remove-Item $Scratch -Recurse -Force -ErrorAction SilentlyContinue','}','');
+else P('echo; echo "== yt-dlp =="','# Folder on the RAM disk made by ramdisk-setup','SCRATCH="/mnt/ramdisk/bwtest"','if have yt-dlp && mountpoint -q /mnt/ramdisk; then','  # Stop after the set time; the RAM disk size cap is the backstop','  timeout "$SECS" yt-dlp -N "$STREAMS" -f "bv*" --no-part -P "$SCRATCH" -o "test.%(ext)s" "'+v+'"','  # Delete whatever was downloaded','  rm -rf "$SCRATCH"','else','  echo "[SKIP] yt-dlp or /mnt/ramdisk is missing"','fi','')}
+P(ps?'Write-Host "[END] $(Get-Date -Format o)"':'echo "[END] $(date --iso-8601=seconds)"','# END OF FILE  v1.0.0  '+i);return L.join('\n')}
+function testers(){$('sets').innerHTML=Object.keys(SETS).map(k=>`<button data-s="${k}" aria-pressed="${SETS[k].length===s.t.length&&SETS[k].every(i=>s.t.includes(i))}">${k}</button>`).join('');
+$('kinds').innerHTML=['All','CLI','Site','App'].map(k=>`<button data-k="${k}" aria-pressed="${s.kind===k}">${{All:'All testers',CLI:'Command line',Site:'Websites',App:'Apps'}[k]}</button>`).join('');
+$('tl').innerHTML=T.filter(t=>s.kind==='All'||t.k===s.kind).map(t=>`<div class="t"><input type="checkbox" id="t-${t.id}" data-t="${t.id}" ${s.t.includes(t.id)?'checked':''}><div><label for="t-${t.id}">${esc(t.n)}</label><p>${esc(t.d)}</p><a href="${t.u}" target="_blank" rel="noopener">${t.u.replace(/^https:\/\/(www\.)?/,'')}</a></div></div>`).join('');gen()}
+function gen(){$('code').textContent=script();const gb=s.mb*s.sec/8000,r=ram();
+$('fit').textContent=`At ${fx(s.mb,0)} Mbps, a ${fx(s.sec,0)} second test moves ${fx(gb,2)} GB.`+(r?` That ${gb<=r?'fits':'does not fit'} in this rig's ${fx(r,1)} GB RAM disk, which would fill in ${fx(r*8000/s.mb/60,1)} minutes. Only yt-dlp needs the space.`:' Pick a board to compare that with its RAM disk.')}
+// ---------- CHECKLIST ----------
+const pin=k=>{if(!s.pin.includes(k))s.pin.push(k)};
+function list(){for(const i in s.sel)pin('p:'+i);s.t.forEach(i=>pin('t:'+i));
+const row=(k,on,n,sub,q)=>`<div class="ck ${on?'':'off'}"><input type="checkbox" id="l-${k.replace(':','-')}" data-l="${k}" ${on?'checked':''}><label for="l-${k.replace(':','-')}">${esc(n)}</label>${q||'<span></span>'}<small class="n">${sub}</small><button class="rm" data-rm="${k}" aria-label="Remove ${esc(n)} from the checklist" title="Remove">✕</button></div>`;
+const P=s.pin.filter(k=>k[0]==='p').map(k=>D.find(d=>d.id===k.slice(2))).filter(Boolean),Q=s.pin.filter(k=>k[0]==='t').map(k=>T.find(t=>t.id===k.slice(2))).filter(Boolean),h=S[s.ti].h;
+$('cl').innerHTML='<h3>Parts</h3>'+(P.map(d=>{const n=s.sel[d.id]||0,m=n||1;return row('p:'+d.id,n,d.n,usd(price(d)*m)+(d.w[1]?', '+sig(avg(d.w)*m*h/1000)+' kWh':''),n?`<span class="mq n"><button data-lq="${d.id}" data-v="-1" aria-label="One fewer ${esc(d.n)}">−</button>${n}<button data-lq="${d.id}" data-v="1" aria-label="One more ${esc(d.n)}">+</button></span>`:'')}).join('')||'<p class="dim">Tick a part in the list and it appears here.</p>')
++`<div class="lt n"><span>Landed cost</span><span>${usd(bill().t)}</span></div><h3>Testers</h3>`+(Q.map(t=>row('t:'+t.id,s.t.includes(t.id),t.n,{CLI:'Command line, in the script',Site:'Website',App:'App'}[t.k])).join('')||'<p class="dim">Tick a tester and it appears here.</p>')}
+// Say what the last change did to energy and cost
+const kwh=()=>avg(tot())*S[s.ti].h/1000;
+const changed=(fn)=>{const a=kwh(),b=bill().t;fn();const k=kwh()-a,c=bill().t-b,g=v=>v<0?'−':'+';$('delta').textContent=Math.abs(k)+Math.abs(c)<1e-9?'':g(k)+sig(Math.abs(k))+' kWh, '+g(c)+usd(Math.abs(c))+' landed'};
+// ---------- PANEL ----------
+const small=()=>innerWidth<700,mode=()=>small()&&/left|right|float/.test(s.dock)?'bottom':s.dock,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MODES={left:['Dock left','<rect class="s" x="2" y="3" width="5" height="12"/>',1],right:['Dock right','<rect class="s" x="11" y="3" width="5" height="12"/>',1],top:['Dock top','<rect class="s" x="2" y="3" width="14" height="4"/>'],bottom:['Dock bottom','<rect class="s" x="2" y="11" width="14" height="4"/>'],float:['Float','<rect class="s" x="6" y="6" width="7" height="6"/>',1],page:['Keep in the page','<path d="M5 7h8M5 11h8"/>']};
+$('bar').insertAdjacentHTML('beforeend',Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" class="${m[2]?'wide':''}" aria-label="${m[0]}" title="${m[0]}"><svg viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12"/>${m[1]}</svg></button>`).join('')+'<button id="mini"><svg viewBox="0 0 18 18"><path d="M4 9h10"/><path class="v" d="M9 4v10"/></svg></button>');
+function place(){const m=mode(),d=$('dock'),B=document.body,V=innerWidth,H=innerHeight,min=s.min&&m!=='page';
+s.fw=clamp(s.fw,300,Math.max(300,V-16));s.fh=clamp(s.fh,240,Math.max(240,H-16));s.fx=clamp(s.fx,0,Math.max(0,V-s.fw));s.fy=clamp(s.fy,0,Math.max(0,H-46));
+const w=clamp(s.dw,300,Math.max(300,V*.55)),h=clamp(s.dh,200,Math.max(200,H*(small()?.5:.65)));
+for(const[k,v]of Object.entries({dw:w,dh:h,fw:s.fw,fh:s.fh,fx:s.fx,fy:s.fy}))document.documentElement.style.setProperty('--'+k,v+'px');
+const home=m==='page'?$('slot'):B;if(d.parentNode!==home){m==='page'?home.append(d):B.insertBefore(d,$('ghost'))}
+d.className=m+(min?' min':'');B.className=m==='float'||m==='page'||(min&&/left|right/.test(m))?'':m;
+if(min&&/top|bottom/.test(m))document.documentElement.style.setProperty('--dh','48px');
+document.documentElement.style.scrollPaddingTop=(m==='top'?(min?48:h):0)+16+'px';
+$('bar').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+const z=$('mini');z.hidden=m==='page';z.title=min?'Expand panel':'Collapse panel';z.setAttribute('aria-label',z.title);z.setAttribute('aria-expanded',!min);z.querySelector('.v').style.display=min?'':'none';power()}
+const dock=m=>{s.dock=m;s.min=false;place();save()};
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mini'){s.min=!s.min;place();save()}else dock(b.dataset.m);b.focus()});
+// Drag the title bar: near an edge shows a preview and snaps on release
+let g=null;const edge=e=>e.clientX<30?'left':e.clientX>innerWidth-30?'right':e.clientY<30?'top':e.clientY>innerHeight-30?'bottom':null;
+const ghost=z=>{const G=$('ghost');G.hidden=!z;if(!z)return;const h=clamp(s.dh,200,innerHeight*.65)+'px',w=s.dw+'px';G.style.cssText={left:`left:0;top:0;bottom:0;width:${w}`,right:`right:0;top:0;bottom:0;width:${w}`,top:`left:0;right:0;top:0;height:${h}`,bottom:`left:0;right:0;bottom:0;height:${h}`}[z]};
+$('bar').addEventListener('pointerdown',e=>{if(e.button||small()||mode()==='page'||e.target.closest('button'))return;const r=$('dock').getBoundingClientRect();g={x:e.clientX,y:e.clientY,ox:Math.min(e.clientX-r.left,s.fw-60),oy:e.clientY-r.top,on:false};$('bar').setPointerCapture(e.pointerId)});
+$('bar').addEventListener('pointermove',e=>{if(!g)return;if(!g.on&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<8)return;const first=!g.on;g.on=true;s.fx=e.clientX-g.ox;s.fy=e.clientY-g.oy;if(first)s.dock='float';place();ghost(g.z=edge(e))});
+const drop=()=>{if(!g)return;const z=g.on&&g.z;g=null;ghost();if(z)dock(z);else save()};$('bar').addEventListener('pointerup',drop);$('bar').addEventListener('pointercancel',()=>{if(g)g.z=null;drop()});
+// Resize from the inner edge, or the corner when floating
+let z0=null;const grow=(dx,dy,o)=>{const m=mode();if(m==='right')s.dw=o.dw-dx;if(m==='left')s.dw=o.dw+dx;if(m==='top')s.dh=o.dh+dy;if(m==='bottom')s.dh=o.dh-dy;if(m==='float'){s.fw=o.fw+dx;s.fh=o.fh+dy}s.dw=clamp(s.dw,300,Math.max(300,innerWidth*.55));s.dh=clamp(s.dh,200,Math.max(200,innerHeight*.65));place()};
+$('size').addEventListener('pointerdown',e=>{z0={x:e.clientX,y:e.clientY,dw:s.dw,dh:s.dh,fw:s.fw,fh:s.fh};$('size').setPointerCapture(e.pointerId);e.preventDefault()});
+$('size').addEventListener('pointermove',e=>z0&&grow(e.clientX-z0.x,e.clientY-z0.y,z0));for(const n of['pointerup','pointercancel'])$('size').addEventListener(n,()=>{z0=null;save()});
+$('size').addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();grow(...k,{...s});save()}});
+addEventListener('resize',place);
+$('cl').addEventListener('change',e=>{const k=e.target.dataset.l;if(!k)return;const i=k.slice(2);changed(()=>{if(k[0]==='p'){if(s.sel[i])delete s.sel[i];else s.sel[i]=1}else s.t=s.t.includes(i)?s.t.filter(x=>x!==i):[...s.t,i]});all();$('l-'+k.replace(':','-'))?.focus()});
+$('cl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.rm,q=b.dataset.lq;if(k){const i=k.slice(2);changed(()=>{if(k[0]==='p')delete s.sel[i];else s.t=s.t.filter(x=>x!==i);s.pin=s.pin.filter(x=>x!==k)});all()}else if(q){changed(()=>{const n=(s.sel[q]||0)+ +b.dataset.v;if(n>0)s.sel[q]=n;else delete s.sel[q]});all();document.querySelector(`[data-lq="${q}"][data-v="${b.dataset.v}"]`)?.focus()}});
+// ---------- EVENTS ----------
+const all=()=>{for(const k of['duty','tar','rate','ship','dutyr','opt','vat','mb','sec','st','os'])if(document.activeElement!==$(k)||$(k).type==='range')$(k).value=s[k];power();parts();cost();testers();list();save()};
+$('time').max=S.length-1;$('tar').innerHTML=TAR.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')+'<option value="9">My own rate</option>';
+$('ticks').innerHTML=S.map((p,i)=>`<i class="${p.l==='2 months'?'b':!p.q||p.q%4===0?'m':''}" style="left:${i/(S.length-1)*100}%"></i>`).join('')+[['1 minute','1 min'],['1 hour','1 hour','x'],['1 day','1 day','x'],['1 week','1 week'],['1 year','1 yr'],['2 years','2','x'],['3 years','3 yr'],['5 years','5 yr'],['7 years','7','x'],['10 years','10 years','z'],['2 months','2-month T&amp;TEC bill','y']].map(([l,t,c])=>`<span class="${c||''}" style="left:${at(l)/(S.length-1)*100}%">${t}</span>`).join('');
+$('jump').innerHTML=['1 hour','1 day','1 week','1 month','2 months','3 months (¼ year)','1 year','5 years'].map(l=>`<button data-i="${at(l)}">${l==='2 months'?'2 months (T&amp;TEC bill)':l.replace(/ \(.*/,'')}</button>`).join('');
+$('srcs').innerHTML='<h3>Checked 28 December 2026</h3>'+SRC.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('<br>');
+$('time').oninput=e=>{s.ti=+e.target.value;power();list();save()};$('duty').oninput=e=>{s.duty=+e.target.value;power();parts();list();save()};
+$('jump').onclick=e=>{const b=e.target.closest('button');if(b){s.ti=+b.dataset.i;power();list();save()}};
+$('tar').onchange=e=>{s.tar=+e.target.value;if(TAR[s.tar])s.rate=+TAR[s.tar][1].toFixed(3);all()};$('rate').oninput=e=>{s.rate=num(e.target.value);s.tar=9;$('tar').value=9;power();save()};
+for(const k of['ship','dutyr','opt','vat'])$(k).oninput=e=>{s[k]=num(e.target.value);cost();list();save()};
+for(const k of['mb','sec','st'])$(k).oninput=e=>{s[k]=Math.max(1,num(e.target.value));gen();save()};$('os').onchange=e=>{s.os=e.target.value;gen();save()};
+$('f').onclick=e=>{const b=e.target.closest('button');if(b){s.f=b.dataset.f;parts();save()}};
+const refresh=id=>{parts();power();cost();gen();list();save();id&&$(id)?.focus()};
+$('list').addEventListener('change',e=>{const c=e.target.dataset.c;if(c){changed(()=>{if(s.sel[c])delete s.sel[c];else s.sel[c]=1});refresh('c-'+c)}});
+$('list').addEventListener('input',e=>{const p=e.target.dataset.p;if(p){s.price[p]=num(e.target.value);cost();list();save()}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){const i=b.dataset.q,v=b.dataset.v,n=(s.sel[i]||0)+ +v;changed(()=>{if(n>0)s.sel[i]=n;else delete s.sel[i]});refresh();document.querySelector(`[data-q="${i}"][data-v="${v}"]`)?.focus()}});
+$('sets').onclick=e=>{const b=e.target.closest('button');if(b){s.pin=s.pin.filter(k=>k[0]==='p');s.t=[...SETS[b.dataset.s]];testers();list();save()}};$('kinds').onclick=e=>{const b=e.target.closest('button');if(b){s.kind=b.dataset.k;testers();save()}};
+$('tl').addEventListener('change',e=>{const t=e.target.dataset.t;if(t){s.t=s.t.includes(t)?s.t.filter(i=>i!==t):[...s.t,t];testers();list();$('t-'+t)?.focus();save()}});
+$('reset').onclick=()=>{const{dock,min,dw,dh,fw,fh,fx,fy}=s;s={...start(),dock,min,dw,dh,fw,fh,fx,fy};$('delta').textContent='';all()};
+const copy=async(t,m,el)=>{try{await navigator.clipboard.writeText(t);$(m).textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($(el));getSelection().removeAllRanges();getSelection().addRange(r);$(m).textContent='Selected. Press Ctrl+C to copy.'}};
+$('copyS').onclick=()=>copy(script(),'msgS','code');
+$('copyB').onclick=()=>{const b=bill(),w=tot(),p=S[s.ti];copy(['RAM-DISK RIG BUILD SHEET  '+iso(),...chosen().map(d=>s.sel[d.id]+' x '+d.n+'  '+usd(price(d)*s.sel[d.id])),'Landed total  '+usd(b.t),'Draw  '+W(w[0])+' idle, '+W(w[1])+' peak, '+W(avg(w))+' average','Energy over '+p.l+'  '+sig(avg(w)*p.h/1000)+' kWh, TT$'+fx(avg(w)*p.h/1000*s.rate,2),'Testers  '+T.filter(t=>s.t.includes(t.id)).map(t=>t.n+' <'+t.u+'>').join(', ')].join('\n'),'msgB','sum')};
+const ro=new ResizeObserver(power);ro.observe($('curve'));
+window.claude?.hot?.snapshot(()=>s);const boot=d=>{if(d&&d.sel)load(d);place();all()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+<!-- END OF FILE | VERSION 2.1.0 | 2026-12-28T10:50:00-04:00 -->
+</body></html>
