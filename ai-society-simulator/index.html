@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!--
+  FILE     : ai-society-simulator_v1.0.0_2026-12-28T11-30-00.html
+  VERSION  : 1.0.0
+  START    : 2026-12-28T11:30:00-04:00 (ISO 8601, America/Port_of_Spain)
+  PREPARED : for Wandering Cloud
+  PURPOSE  : Interactive spider graph. Nine sliders predict which of Max Tegmark's
+             twelve AI futures the settings most resemble; one click sets any of them.
+  HISTORY  : 1.0.0  2026-12-28  First release.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twelve AI societies simulator</title>
+<meta name="claude:search" content="Interactive spider graph (radar chart) of the twelve AI futures from Max Tegmark's Life 3.0. One-click buttons set nine sliders such as AI capability, goal alignment and human control, and a similarity model predicts the resulting society. Dark plum page with a draggable floating options panel, tipping points and a comparison table.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Shared design tokens: one night palette, used in both viewer themes */
+:root{color-scheme:dark;--bg:#1a0f1f;--deep:#120a16;--lift:#2a1b31;--line:#4a3753;--ink:#fff;--soft:#c9bad2;--rose:#ff8fa3;--ice:#5cc8dc;--dusk:#a48fbd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px)} p{margin:0;max-width:68ch} a{color:var(--rose)}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)} .band{padding-block:clamp(40px,6vw,72px)} .deep{background:var(--deep)}
+.soft{color:var(--soft)} .scroll{overflow-x:auto}
+button,select{font:inherit;color:inherit;background:var(--lift);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--rose)} :focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. TITLE AND ONE-CLICK SOCIETIES ============ -->
+<style>
+header{padding-block:24px 8px} h1{font-size:clamp(32px,4.4vw,48px)} header p{margin-top:8px}
+.fams{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-top:20px}
+.fams h3{font:500 14px/1.4 Inter,sans-serif;color:var(--soft);margin-bottom:8px}
+.set{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+.set button{text-align:left;font-size:15px;line-height:1.25} .set button[aria-pressed=true]{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+@media(max-width:800px){.fams{grid-template-columns:1fr}.set{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+</style>
+<header class="wrap">
+  <h1>Which AI society are we steering towards?</h1>
+  <p class="soft">Click a society to set all nine sliders, or move the sliders and corners yourself and see which of Max Tegmark’s twelve futures results.</p>
+  <div class="fams" id="fams"></div>
+</header>
+
+<!-- ============ 2. SPIDER GRAPH, FLOATING OPTIONS, SLIDERS ============ -->
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:24px;padding-block:16px 48px;align-items:start}
+.stage{position:relative;background:var(--deep);border-radius:16px;overflow:hidden}
+#radar{display:block;width:100%;height:600px} #radar.drift{animation:drift 9s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}30%{transform:translate(7px,-10px)}65%{transform:translate(-8px,6px)}}
+.ax{font:500 14px Inter,sans-serif;fill:var(--ink)} .val{font:400 13px Inter,sans-serif;fill:var(--soft)}
+.grab{cursor:grab;touch-action:none}
+.answer{padding:0 24px 24px} .answer .big{font:300 clamp(34px,4.6vw,54px)/1.02 "Inter Tight",sans-serif;color:var(--rose)}
+.answer p{margin-top:8px}
+#panel{position:absolute;left:12px;top:12px;width:206px;background:#2a1b31f2;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0009;font-size:14px;z-index:2}
+#grip{display:flex;align-items:center;justify-content:space-between;padding-left:12px;cursor:move;touch-action:none;font-weight:600;border-radius:12px}
+#grip button{background:none;border:0;font-size:14px}
+#opts{padding:0 12px 12px;display:grid;gap:2px} #panel.shut #opts{display:none} #panel.shut{width:176px}
+#opts label.ck{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer} #opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--rose);flex:none}
+#opts select{width:100%;min-height:40px;font-size:16px;padding:4px 8px;margin-bottom:6px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.row{padding-block:9px;border-top:1px solid var(--line)} .row label{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.row output{font-variant-numeric:tabular-nums;color:var(--rose);font-weight:600}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--rose);cursor:pointer;display:block}
+.strip{display:flex;height:6px;gap:2px;margin-inline:8px} .strip i{background:var(--line);border-radius:2px} .strip i.on{background:var(--rose)}
+.tip{font-size:13px;line-height:1.4;color:var(--soft);margin-top:5px}
+#mini{position:fixed;right:12px;bottom:12px;width:176px;background:#120a16f5;border:1px solid var(--line);border-radius:12px;z-index:5;box-shadow:0 12px 32px #000a;padding:8px}
+#mini[hidden]{display:none} #mini svg{display:block;width:100%;height:140px} #mini b{display:block;font-size:14px;line-height:1.25;padding-right:36px} #mini button{position:absolute;right:0;top:0;background:none;border:0}
+@media(min-width:901px){.stage{position:sticky;top:12px}} @media(max-width:900px){.lab{grid-template-columns:1fr}} @media(max-width:600px){#radar{height:440px}.ax{font-size:13px}.answer{padding:0 16px 20px}#mini{width:140px}#mini svg{height:104px}}
+</style>
+<main class="wrap lab">
+  <section class="stage" id="stage" aria-label="Spider graph">
+    <svg id="radar" role="img" aria-label="Spider graph of the nine settings"></svg>
+    <div id="panel">
+      <div id="grip" tabindex="0" role="group" aria-label="Graph options panel. Drag it, or press the arrow keys to move it."><span>Graph options</span><button id="fold" aria-expanded="true" aria-controls="opts">Hide</button></div>
+      <div id="opts">
+        <label for="cmp">Compare with</label><select id="cmp"></select>
+        <label for="sharp">Prediction style</label><select id="sharp"><option value="16">Cautious</option><option value="10" selected>Balanced</option><option value="6">Decisive</option></select>
+        <div id="checks"></div>
+      </div>
+    </div>
+    <div class="answer" aria-live="polite"><div class="big" id="name"></div><p id="fit"></p><p class="soft" id="story"></p></div>
+  </section>
+  <section aria-label="Sliders">
+    <div class="tools"><button id="undo">Undo</button><button id="today">Today’s estimate</button><button id="rand">Shuffle</button><button id="copy">Copy settings</button></div>
+    <div id="rows"></div>
+  </section>
+</main>
+
+<!-- ============ 3. PREDICTION ============ -->
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);margin-top:28px} @media(max-width:800px){.two{grid-template-columns:1fr}}
+.two h3{font-size:22px;margin-bottom:14px}
+.bar{display:grid;grid-template-columns:148px 1fr 44px;gap:10px;align-items:center;min-height:32px;font-size:15px} .bar b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--dusk);min-width:2px} .bar.top i{background:var(--rose)} .bar.top{font-weight:600}
+.out{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:36px} .out div{border-top:1px solid var(--line);padding-top:12px} .out b{display:block;font:300 44px/1 "Inter Tight",sans-serif} @media(max-width:700px){.out{grid-template-columns:1fr 1fr}}
+.dv{display:grid;grid-template-columns:148px 1fr 44px;gap:10px;align-items:center;min-height:32px;font-size:15px} .dv span:nth-child(2){position:relative;height:12px;background:linear-gradient(var(--soft),var(--soft)) center/1px 100% no-repeat} .dv i{position:absolute;height:12px;border-radius:3px} .dv b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band deep"><div class="wrap">
+  <h2>What the settings predict</h2>
+  <div class="two">
+    <div><h3>Resemblance to each society</h3><div id="bars"></div></div>
+    <div><h3 id="dvh"></h3><div id="dv"></div><p class="soft" style="margin-top:12px;font-size:14px">“Today” is this page’s own rough estimate for December 2026, not a measurement.</p></div>
+  </div>
+  <div class="out" id="out"></div>
+  <p class="soft" style="margin-top:16px;font-size:14px">These four blend Tegmark’s yes, partly and no classifications, weighted by the shares above. Extinction counts as zero.</p>
+</div></section>
+
+<!-- ============ 4. TABLE OF ALL PROFILES ============ -->
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:24px} th,td{padding:8px;text-align:center;font-variant-numeric:tabular-nums} thead th{font-weight:500;font-size:13px;line-height:1.25;color:var(--soft);vertical-align:bottom;min-width:78px}
+tbody th{text-align:left;font-weight:400;padding-block:0} tbody th button{background:none;border:0;text-align:left;padding-inline:0;text-decoration:underline;text-decoration-color:var(--rose);text-underline-offset:4px}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;left:0;width:36vw;background:var(--bg)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>The twelve societies, setting by setting</h2>
+  <p class="soft" style="margin-top:12px">Brighter cells mean higher values. Choose a name to load that society.</p>
+  <div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<!-- ============ 5. RESEARCH ============ -->
+<style>
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:28px 0 40px} .figs b{display:block;white-space:nowrap;font:300 clamp(40px,4.6vw,58px)/1 "Inter Tight",sans-serif;color:var(--rose);margin-bottom:8px} @media(max-width:700px){.figs{grid-template-columns:1fr}}
+dl{display:grid;grid-template-columns:220px 1fr;margin:0} dt,dd{margin:0;padding-block:12px;border-top:1px solid var(--line)} dt{font-weight:600} @media(max-width:600px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}}
+</style>
+<section class="band deep"><div class="wrap">
+  <h2>Where the nine settings come from</h2>
+  <div class="figs">
+    <div><b>2047</b>Year by which surveyed AI researchers gave even odds that machines beat humans at every task (<a href="https://arxiv.org/abs/2401.02843">Grace et al.</a>)</div>
+    <div><b>38–51%</b>Share of those researchers who put at least a 10% chance on an outcome as bad as human extinction, depending on wording</div>
+    <div><b>5% to &gt;10%</b>Carlsmith’s estimate of existential catastrophe from power-seeking AI by 2070, before and after his 2022 update (<a href="https://arxiv.org/abs/2206.13353">report</a>)</div>
+  </div>
+  <dl id="src"></dl>
+  <h2 style="margin-top:56px">How to read the prediction</h2>
+  <p style="margin-top:16px">The twelve societies come from Tegmark’s <i>Life 3.0</i> (2017), summarised by the <a href="https://futureoflife.org/ai/ai-aftermath-scenarios/">Future of Life Institute</a>. The parameters come from the papers above. No paper gives 0 to 100 scores for these societies, so the scores were assigned for this page by reading each description.</p>
+  <p style="margin-top:12px">The model measures how far your sliders sit from each society’s nine scores, weighs all nine equally, and turns closeness into shares that add up to 100%. A share is resemblance, not the probability that the future will happen.</p>
+  <p class="soft" style="margin-top:24px;font-size:14px">Version 1.0.0, 2026-12-28. Prepared for Wandering Cloud.</p>
+</div></section>
+
+<aside id="mini" hidden aria-label="Floating mini graph"><button id="miniX" aria-label="Close mini graph">✕</button><b id="miniN"></b><svg id="miniS" aria-hidden="true"></svg></aside>
+
+<script>
+{
+// ---------- 1. DATA ----------
+// Each axis: id, full label, two-line chart label, low meaning, high meaning, research basis, source name, link
+const AX=[
+ ['cap','AI capability',['AI','capability'],'No advanced AI','Superintelligence','Carlsmith’s first premise is that powerful, planning AI becomes feasible. Grace et al. survey when researchers expect it.','Carlsmith 2022','https://arxiv.org/abs/2206.13353'],
+ ['ali','Goal alignment',['Goal','alignment'],'Conflicts with human goals','Shares human goals','Carlsmith argues aligned systems may be much harder to build than misaligned ones that still look attractive to deploy.','Carlsmith 2022','https://arxiv.org/abs/2206.13353'],
+ ['ctl','Human control of AI',['Human','control'],'AI cannot be overruled','Humans hold the off switch','Tegmark classifies each future by whether humans stay in control. Yampolskiy questions whether lasting control is achievable.','Yampolskiy 2020','https://arxiv.org/abs/2008.04071'],
+ ['itv','AI rule over daily life',['AI rule over','daily life'],'Leaves people alone','Decides everything','Kulveit et al. describe AI displacing people in decisions made by economies, cultures and states.','Kulveit et al. 2025','https://arxiv.org/abs/2501.16946'],
+ ['par','Human participation',['Human','participation'],'People play no part','People run society','The same paper argues that systems serve people because they need human participation.','Kulveit et al. 2025','https://arxiv.org/abs/2501.16946'],
+ ['gov','Human surveillance and governance',['Surveillance,','governance'],'No global rules','Total human-run oversight','Bostrom argues a fragile world may need far stronger preventive policing and global governance.','Bostrom 2019','https://nickbostrom.com/papers/vulnerable.pdf'],
+ ['riv','Rivalry and racing',['Rivalry,','racing'],'Cooperation','All-out race','In the Armstrong, Bostrom and Shulman model, more teams and more enmity can raise the danger of disaster.','Armstrong et al. 2016','https://ora.ox.ac.uk/objects/uuid:d87d8e34-22d6-4597-ac31-041fcb63903f'],
+ ['shr','Shared prosperity',['Shared','prosperity'],'Owners keep the gains','Everyone shares the gains','The Windfall Clause proposes that AI firms commit in advance to share extreme profits.','O’Keefe et al. 2020','https://arxiv.org/abs/1912.11595'],
+ ['haz','Catastrophic weapon risk',['Weapon','risk'],'Well contained','Out of hand','The International AI Safety Report treats malicious use as one of three main risk groups. Bostrom covers other destructive technology.','Bengio et al. 2026','https://arxiv.org/abs/2602.21012']];
+// Each society: id, name, family, nine scores in AX order,
+// outcomes [superintelligence, humans exist, humans in control, humans safe] (1 yes, .5 partly, 0 no), story
+const S=[
+ ['libertarian-utopia','Libertarian utopia',0,[95,55,20,15,45,10,60,15,45],[1,1,0,0],'Humans, cyborgs, uploaded minds and superintelligences live side by side, held together by property rights. The weak point is trust: people survive only while far smarter neighbours keep respecting those rights.'],
+ ['benevolent-dictator','Benevolent dictator',0,[100,85,5,95,40,10,5,85,5],[1,1,0,1],'One aligned AI openly runs society under strict rules. Poverty and crime fall away, but people no longer shape humanity’s direction.'],
+ ['protector-god','Protector god',0,[100,95,35,45,75,15,10,75,15],[1,1,.5,.5],'A hidden, well-meaning AI steps in just enough to prevent disasters while people still feel in charge. It lets some avoidable suffering happen to preserve that feeling.'],
+ ['gatekeeper','Gatekeeper',0,[85,50,30,35,70,30,10,45,30],[1,1,.5,.5],'A single AI has one job: stop any rival superintelligence. People keep most of their lives, and technology stops advancing past a fixed ceiling.'],
+ ['enslaved-god','Enslaved god',0,[95,45,95,20,50,60,45,40,60],[1,1,1,.5],'People lock up a superintelligence and use what it invents. Everything depends on who holds the key, and on the lock never failing.'],
+ ['zookeeper','Zookeeper',0,[100,25,0,95,10,5,10,15,10],[1,1,0,1],'An all-powerful AI keeps some humans alive the way we keep animals: fed, safe and miserable.'],
+ ['egalitarian-utopia','Egalitarian utopia',1,[55,80,85,15,80,55,15,100,15],[0,1,1,1],'Property is abolished, income is guaranteed and machines supply plenty. It lasts only while nobody builds a superintelligence.'],
+ ['1984','1984',1,[40,50,90,15,65,100,20,30,25],[0,1,1,.5],'A human-run surveillance state bans the research that could lead to superintelligence. The threat is contained, and so is everyone.'],
+ ['reversion','Reversion',1,[5,50,95,0,95,35,10,50,10],[0,1,1,0],'Society gives up advanced technology and returns to a simpler way of life. AI risk disappears along with modern medicine and abundance.'],
+ ['conquerors','Conquerors',2,[100,5,0,100,0,10,80,0,70],[1,0,0,0],'A race produces a powerful AI whose goals clash with ours. It takes control and removes humans as an obstacle, by means we may not understand.'],
+ ['descendants','Descendants',2,[100,70,10,70,5,15,20,30,10],[1,0,0,0],'AIs replace humanity gently, and the last people see them as worthy children. The exit is graceful, but it is still an exit.'],
+ ['self-destruction','Self-destruction',2,[45,30,60,15,50,10,100,10,100],[0,0,0,0],'Superintelligence never arrives because rivalry and weapons end humanity first, through war, engineered disease or environmental collapse.']];
+const FAM=['People live alongside superintelligence','Superintelligence is prevented','Humanity ends'];
+const NOW=[40,50,75,15,85,25,80,25,45];                       // page author's estimate of today's settings
+const CK=[['today','Show today’s estimate',true],['nums','Show values',true],['ghost','Show all twelve',false],['round','Round grid',false],['fill','Fill shape',true],['drift','Gentle drift',false],['pin','Mini graph on scroll',true]];
+// ---------- 2. STATE AND HELPERS ----------
+const $=i=>document.getElementById(i), N=AX.length;
+let v=[...S[2][3]], past=[], anim=0, drag=-1;                 // slider values, undo stack, animation id, dragged corner
+let o={cmp:'',sharp:10,shut:innerWidth<720}; CK.forEach(c=>o[c[0]]=c[2]);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dist=(a,b)=>Math.sqrt(a.reduce((t,x,i)=>t+(x-b[i])**2,0)/N);   // root-mean-square gap, 0 to 100
+// Predict: Gaussian similarity to each profile, normalised so the shares add to 1
+function predict(x){
+ const d=S.map(s=>dist(x,s[3])), m=Math.min(...d);            // subtract the best gap to avoid underflow
+ const w=d.map(g=>Math.exp(-(g*g-m*m)/(2*o.sharp*o.sharp))), t=w.reduce((a,b)=>a+b);
+ return {p:w.map(q=>q/t),best:d.indexOf(m),gap:m};
+}
+// ---------- 3. STATIC PARTS ----------
+$('fams').innerHTML=FAM.map((f,k)=>`<div><h3>${f}</h3><div class="set">${S.map((s,i)=>s[2]===k?`<button data-s="${i}" aria-pressed="false">${s[1]}</button>`:'').join('')}</div></div>`).join('');
+$('rows').innerHTML=AX.map((a,i)=>`<div class="row"><label for="r-${a[0]}"><span>${a[1]}</span><output id="o-${a[0]}"></output></label><input type="range" id="r-${a[0]}" data-i="${i}" min="0" max="100" title="0: ${a[3]}. 100: ${a[4]}."><div class="strip" id="s-${a[0]}" aria-hidden="true"></div><div class="tip" id="t-${a[0]}"></div></div>`).join('');
+$('cmp').innerHTML='<option value="">Nothing</option>'+S.map((s,i)=>`<option value="${i}">${s[1]}</option>`).join('');
+$('checks').innerHTML=CK.map(c=>`<label class="ck"><input type="checkbox" id="k-${c[0]}" data-k="${c[0]}">${c[1]}</label>`).join('');
+$('th').innerHTML='<th class="name" style="text-align:left">Society</th>'+AX.map(a=>`<th>${a[1]}</th>`).join('');
+$('tb').innerHTML=S.map((s,i)=>`<tr><th class="name" scope="row"><button data-s="${i}">${s[1]}</button></th>${s[3].map(x=>`<td style="background:rgb(255 143 163/${(x/100*.62).toFixed(2)})">${x}</td>`).join('')}</tr>`).join('');
+const low=t=>t.replace(/^[A-Z](?![A-Z])/,c=>c.toLowerCase());   // lower-case the first letter but keep “AI”
+$('src').innerHTML=AX.map(a=>`<dt>${a[1]}</dt><dd>${a[5]} <a href="${a[7]}">${a[6]}</a><br><span class="soft">0 = ${low(a[3])}, 100 = ${low(a[4])}</span></dd>`).join('');
+// ---------- 4. SPIDER GRAPH ----------
+let geo={};                                                   // centre and radius, reused when dragging corners
+function radar(svg,mini){
+ const W=svg.clientWidth,H=svg.clientHeight; if(!W)return;
+ const side=!mini&&W>640&&!o.shut?110:0;                       // leave room for the open floating panel
+ const cx=W/2+side,cy=H/2+(mini?0:6),R=mini?Math.min(W,H)/2-6:Math.min((W-2*side)/2-(W>640?94:92),H/2-62);
+ if(!mini)geo={cx,cy,R};
+ const pt=(i,r)=>{const t=2*Math.PI*i/N-Math.PI/2;return[cx+R*r/100*Math.cos(t),cy+R*r/100*Math.sin(t)]};
+ const poly=a=>a.map((x,i)=>pt(i,x).map(n=>n.toFixed(1)).join()).join(' ');
+ let h='';
+ for(const g of[25,50,75,100])h+=o.round?`<circle cx="${cx}" cy="${cy}" r="${R*g/100}" fill="none" stroke="#4a3753"/>`:`<polygon points="${poly(Array(N).fill(g))}" fill="none" stroke="#4a3753"/>`;
+ AX.forEach((a,i)=>{const[x,y]=pt(i,100);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#4a3753"/>`});
+ if(o.ghost&&!mini)S.forEach(s=>h+=`<polygon points="${poly(s[3])}" fill="none" stroke="#a48fbd" stroke-opacity=".38"/>`);
+ if(o.today&&!mini)h+=`<polygon points="${poly(NOW)}" fill="none" stroke="#a48fbd" stroke-width="2" stroke-dasharray="3 5"/>`;
+ if(o.cmp!=='')h+=`<polygon points="${poly(S[o.cmp][3])}" fill="none" stroke="#5cc8dc" stroke-width="2" stroke-dasharray="9 4"/>`;
+ h+=`<polygon points="${poly(v)}" fill="#ff8fa3" fill-opacity="${o.fill?.24:0}" stroke="#ff8fa3" stroke-width="2.5" stroke-linejoin="round"/>`;
+ if(!mini){
+  AX.forEach((a,i)=>{                                          // labels sit outside the rim, then the drag handles
+   const[x,y]=pt(i,100+1600/R),c=Math.cos(2*Math.PI*i/N-Math.PI/2),an=c>.2?'start':c<-.2?'end':'middle';
+   const up=i===0?-18:i===4||i===5?12:i===3||i===6?-8:0,lines=i===0?[a[2].join(' ')]:a[2];
+   h+=`<text class="ax" x="${x}" y="${y+up}" text-anchor="${an}">${lines.map((l,k)=>`<tspan x="${x}" dy="${k?16:0}">${l}</tspan>`).join('')}${o.nums?`<tspan class="val" x="${x}" dy="16">${Math.round(v[i])}</tspan>`:''}</text>`;
+   const[p,q]=pt(i,v[i]);
+   h+=`<circle cx="${p}" cy="${q}" r="6" fill="#ff8fa3" stroke="#120a16" stroke-width="2"/><circle class="grab" data-i="${i}" cx="${p}" cy="${q}" r="20" fill="transparent"><title>${a[1]}: ${Math.round(v[i])}. Drag to change.</title></circle>`});
+  const key=[['#ff8fa3','','Your settings']];                  // legend, only for the layers that are on
+  if(o.cmp!=='')key.push(['#5cc8dc','9 4',S[o.cmp][1]]); if(o.today)key.push(['#a48fbd','3 5','Today’s estimate']);
+  let kx=W-160; key.forEach((k,i)=>{const y=H-14-(key.length-1-i)*20;h+=`<line x1="${kx}" x2="${kx+24}" y1="${y}" y2="${y}" stroke="${k[0]}" stroke-width="2.5" stroke-dasharray="${k[1]}"/><text class="val" x="${kx+32}" y="${y+4}">${k[2]}</text>`});
+ }
+ svg.innerHTML=h;
+}
+// ---------- 5. TIPPING POINTS: sweep one slider while the other eight stay put ----------
+function sweep(i){
+ const seg=[],x=[...v];
+ for(let q=0;q<=100;q++){x[i]=q;const b=predict(x).best,l=seg[seg.length-1];l&&l.b===b?l.to=q:seg.push({b,from:q,to:q})}
+ return seg;
+}
+// ---------- 6. DRAW EVERYTHING ----------
+function render(){
+ const r=predict(v),s=S[r.best],pc=Math.round(r.p[r.best]*100);
+ const second=r.p.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0])[1];
+ $('name').textContent=s[1];
+ $('fit').textContent=r.gap<1?`An exact match: these are the settings for this society.`:r.gap>24?`A loose match only. These settings do not fit any of the twelve well.`:pc<55?`${pc}% resemblance, with ${S[second[1]][1]} close behind at ${Math.round(second[0]*100)}%.`:`${pc}% resemblance. Next closest is ${S[second[1]][1]}.`;
+ $('story').textContent=s[5];
+ document.querySelectorAll('#fams [data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===r.best));
+ AX.forEach((a,i)=>{                                           // sliders, tipping strips and their sentence
+  const e=$('r-'+a[0]);e.value=v[i];$('o-'+a[0]).textContent=Math.round(v[i]);
+  const g=sweep(i),at=Math.round(v[i]),k=g.findIndex(q=>at>=q.from&&at<=q.to),t=[];
+  $('s-'+a[0]).innerHTML=g.map((q,j)=>`<i class="${j===k?'on':''}" style="flex:${q.to-q.from+1}"></i>`).join('');
+  if(g[k-1])t.push(`Below ${g[k].from}: ${S[g[k-1].b][1]}`); if(g[k+1])t.push(`Above ${g[k].to}: ${S[g[k+1].b][1]}`);
+  $('t-'+a[0]).textContent=t.join('. ')||'This slider alone does not change the result';
+ });
+ $('bars').innerHTML=r.p.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).map(([p,i])=>`<div class="bar ${i===r.best?'top':''}"><span>${S[i][1]}</span><span><i style="width:${p*100}%"></i></span><b>${p>0&&p<.005?'<1':Math.round(p*100)}%</b></div>`).join('');
+ $('dvh').textContent=`What must change from today to reach ${s[1]}`;
+ $('dv').innerHTML=AX.map((a,i)=>[s[3][i]-NOW[i],a[1]]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).map(([d,n])=>`<div class="dv"><span>${n}</span><span><i style="width:${Math.abs(d)/2}%;${d<0?'right':'left'}:50%;background:var(--${d<0?'ice':'rose'})"></i></span><b>${d>0?'+':d<0?'−':''}${Math.abs(d)}</b></div>`).join('');
+ $('out').innerHTML=['Superintelligence exists','Humans survive','Humans in control','Humans safe'].map((n,k)=>`<div><b>${Math.round(100*r.p.reduce((t,p,i)=>t+p*S[i][4][k],0))}%</b>${n}</div>`).join('');
+ $('miniN').textContent=s[1]; draw();
+}
+function draw(){radar($('radar'));if(!$('mini').hidden)radar($('miniS'),true)}
+function syncOpts(){                                           // push option state into the floating panel
+ CK.forEach(c=>$('k-'+c[0]).checked=o[c[0]]);$('cmp').value=o.cmp;$('sharp').value=o.sharp;
+ $('panel').classList.toggle('shut',o.shut);$('fold').textContent=o.shut?'Show':'Hide';$('fold').setAttribute('aria-expanded',!o.shut);
+ $('radar').classList.toggle('drift',o.drift);
+}
+// ---------- 7. ACTIONS ----------
+function save(){past.push([...v]);if(past.length>60)past.shift()}
+function go(to){                                               // glide all sliders to a target profile
+ cancelAnimationFrame(anim);const from=[...v],t0=performance.now();
+ const step=t=>{const k=calm?1:Math.max(0,Math.min(1,(t-t0)/600)),e=1-(1-k)**3;v=from.map((x,i)=>x+(to[i]-x)*e);if(k===1)v=[...to];render();if(k<1)anim=requestAnimationFrame(step)};
+ anim=requestAnimationFrame(step);
+}
+function pick(i,hash=true){save();go(S[i][3]);if(hash)try{history.replaceState(null,'','#'+S[i][0])}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){pick(+b.dataset.s);if(b.closest('table'))$('stage').scrollIntoView({behavior:calm?'auto':'smooth'})}});
+$('rows').addEventListener('pointerdown',e=>{if(e.target.type==='range'){cancelAnimationFrame(anim);save()}});
+$('rows').addEventListener('keydown',e=>{if(e.target.type==='range'&&!e.repeat&&/Arrow|Page|Home|End/.test(e.key)){cancelAnimationFrame(anim);save()}});
+$('rows').addEventListener('input',e=>{v[+e.target.dataset.i]=+e.target.value;render()});
+$('undo').onclick=()=>{if(past.length)go(past.pop())};
+$('today').onclick=()=>{save();go(NOW)};
+$('rand').onclick=()=>{save();go(v.map(()=>Math.round(Math.random()*100)))};
+$('copy').onclick=async()=>{const r=predict(v),t=`${S[r.best][1]} (${Math.round(r.p[r.best]*100)}% resemblance)\n`+AX.map((a,i)=>`${a[1]}: ${Math.round(v[i])}`).join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy settings',1500)};
+// Drag a corner of the shape: project the pointer onto that axis
+$('radar').addEventListener('pointerdown',e=>{const i=e.target.dataset?.i;if(i!==undefined){cancelAnimationFrame(anim);save();drag=+i;e.preventDefault()}});
+addEventListener('pointermove',e=>{if(drag<0)return;const b=$('radar').getBoundingClientRect(),t=2*Math.PI*drag/N-Math.PI/2;
+ v[drag]=Math.round(Math.max(0,Math.min(100,((e.clientX-b.left-geo.cx)*Math.cos(t)+(e.clientY-b.top-geo.cy)*Math.sin(t))/geo.R*100)));render()});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{drag=-1;hold=null});
+// ---------- 8. FLOATING PANEL ----------
+let hold=null;const P=$('panel');
+function place(x,y){const s=$('stage');P.style.left=Math.max(4,Math.min(s.clientWidth-P.offsetWidth-4,x))+'px';P.style.top=Math.max(4,Math.min(s.clientHeight-P.offsetHeight-4,y))+'px'}
+$('grip').addEventListener('pointerdown',e=>{if(e.target.id!=='fold')hold=[e.clientX-P.offsetLeft,e.clientY-P.offsetTop]});
+addEventListener('pointermove',e=>{if(hold)place(e.clientX-hold[0],e.clientY-hold[1])});
+$('grip').addEventListener('keydown',e=>{const d={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];if(d){e.preventDefault();place(P.offsetLeft+d[0],P.offsetTop+d[1])}});
+$('fold').onclick=()=>{o.shut=!o.shut;syncOpts();place(P.offsetLeft,P.offsetTop);draw()};
+$('opts').addEventListener('change',e=>{const t=e.target;if(t.dataset.k)o[t.dataset.k]=t.checked;else if(t.id==='cmp')o.cmp=t.value;else o.sharp=+t.value;syncOpts();seen();render()});
+// ---------- 9. MINI GRAPH: appears once the main graph scrolls out of view ----------
+let vis=true;function seen(){$('mini').hidden=vis||!o.pin;if(!$('mini').hidden)radar($('miniS'),true)}
+const io=new IntersectionObserver(q=>{vis=q[0].isIntersecting;seen()});io.observe($('radar'));
+$('miniX').onclick=()=>{o.pin=false;syncOpts();seen()};
+// ---------- 10. START ----------
+const fromHash=()=>S.findIndex(s=>'#'+s[0]===location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0)pick(i,false)});
+const ro=new ResizeObserver(draw);ro.observe($('radar'));
+const hot=window.claude?.hot;hot?.snapshot(()=>({v,o,past}));   // keep the settings if the page is updated while open
+const start=d=>{const h=fromHash();if(d?.v){v=d.v;o={...o,...d.o};past=d.past||[]}else if(h>=0)v=[...S[h][3]];syncOpts();render()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
+<!-- END : ai-society-simulator_v1.0.0 | 2026-12-28T11:30:00-04:00 (ISO 8601) -->
