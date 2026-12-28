@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<!-- ISO START: 2026-12-17T23:35:00-04:00 -->
+<!--
+  File:    training_planner_v1.2.0_2026-12-17T23-35.html
+  Purpose: Interactive fat-loss + definition planner for Wandering Cloud
+           (45 y, 6'1", 232.8 lb, novice kickboxer, intermediate lifter,
+           3 x 60 min/week, 24-h shift every 3 days, home gym or
+           Millennium Fitness Centre).
+  Version history:
+    v1.0.0  2026-12-17T22:48:00-04:00  Initial release (sliders, shift calendar,
+            equipment/diet/ailment toggles, A/B/C full-body + bag sessions,
+            measurement tracker vs 23/9/2026).
+    v1.1.0  2026-12-17T23:31:00-04:00  Current stats: 232.8 lb, 43 in waist;
+            carnivore note rewritten (deficit is working).
+    v1.2.0  2026-12-17T23:35:00-04:00  Wandering Cloud's own split adopted:
+            - A = Upper push, B = Upper pull, C = Lower + abs (his exercises,
+              sets and stretches), with adjustments:
+              * weeks 1-6 rep floor 6 (his 4-rep pyramid returns weeks 8-11)
+              * back toggle swaps weighted crunch -> weighted dead bug and
+                lying leg raise -> bent-knee reverse crunch
+              * C: plank removed (done every morning), DB hip thrust and a
+                chest fly added (chest now trained twice per rotation)
+              * supersets to fit 60 min; time budget trims isolation sets
+            - daily fasted morning bag routine card + its calories
+            - home-gym substitutions for every machine
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shift-cycle fat-loss planner</title>
+<meta name="claude:search" content="An interactive training and nutrition planner for fat loss and muscle definition. Sliders set body stats, session length and programme week; toggles choose home gym or commercial gym equipment, diet type and common health conditions. It builds a calendar around a rotating 24-hour work shift, a push, pull and lower-body split with a daily heavy-bag morning routine, calorie and protein targets, and a body measurement tracker. Styled like a red, black and white fight-gym poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Theme tokens: Trinidad & Tobago flag colours — red, black, white */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#f1f1ef,#1e1e1e);--line:light-dark(#d9d9d6,#333);--red:#ce1126;--mute:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:28px}h3{font-size:20px}
+input,select,button{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+small,.mute{color:var(--mute);font-size:13px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER BAND: verdict + key figures ===== -->
+<style>
+header{background:#111;color:#fff;padding:28px 16px 22px;border-bottom:8px solid var(--red)}
+header .in{max-width:1240px;margin:auto}
+header p{max-width:70ch;margin:.2em 0 1em;color:#ddd}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:#333}
+.kpis div{background:#111;padding:12px}
+.kpis b{display:block;font:600 30px/1.1 Oswald,sans-serif;color:#fff}
+.kpis span{font-size:13px;color:#bbb}
+.kpis .hot b{color:#ff4d5e}
+</style>
+<header><div class="in">
+  <h1>Lose the paunch: shift-proof plan</h1>
+  <p id="verdict">Calculating…</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<!-- ===== MAIN GRID: controls left, outputs right ===== -->
+<style>
+main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:340px minmax(0,1fr)}#ctl{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}}
+fieldset{border:0;border-top:3px solid var(--ink);padding:10px 0 14px;margin:0}
+legend{font:600 18px Oswald,sans-serif;padding-right:8px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin:6px 0}
+.sl output{font-weight:600}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--red);height:28px}
+.chk{display:flex;gap:8px;align-items:center;min-height:36px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{border:2px solid var(--ink);border-radius:6px;padding:8px 12px;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+.dt{width:100%;min-height:44px;padding:6px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+</style>
+<main>
+<aside id="ctl">
+  <fieldset><legend>Body</legend>
+    <div class="sl"><label for="age">Age</label><output id="age_o"></output><input type="range" id="age" min="25" max="70" value="45"></div>
+    <div class="sl"><label for="wt">Weight (lb)</label><output id="wt_o"></output><input type="range" id="wt" min="180" max="320" step="0.1" value="232.8"></div>
+    <div class="sl"><label for="ht">Height (in)</label><output id="ht_o"></output><input type="range" id="ht" min="64" max="80" step="0.5" value="73"></div>
+    <div class="sl"><label for="waist">Waist at navel (in)</label><output id="waist_o"></output><input type="range" id="waist" min="32" max="60" step="0.25" value="43"></div>
+    <div class="sl"><label for="neck">Neck (in)</label><output id="neck_o"></output><input type="range" id="neck" min="13" max="21" step="0.25" value="16.5"></div>
+  </fieldset>
+  <fieldset><legend>Training</legend>
+    <div class="sl"><label for="mins">Minutes per session</label><output id="mins_o"></output><input type="range" id="mins" min="40" max="75" step="5" value="60"></div>
+    <div class="sl"><label for="per">Sessions per week</label><output id="per_o"></output><input type="range" id="per" min="2" max="4" value="3"></div>
+    <div class="sl"><label for="week">Programme week</label><output id="week_o"></output><input type="range" id="week" min="1" max="12" value="1"></div>
+    <div class="sl"><label for="def">Daily calorie deficit</label><output id="def_o"></output><input type="range" id="def" min="250" max="1000" step="50" value="500"></div>
+    <label class="chk"><input type="checkbox" id="morn" checked> Morning bag routine on non-shift days</label>
+  </fieldset>
+  <fieldset><legend>Shift cycle</legend>
+    <label for="shift">Next shift starts (9 am)</label>
+    <input type="date" id="shift" class="dt">
+    <div class="sl"><label for="cyc">Shift every … days</label><output id="cyc_o"></output><input type="range" id="cyc" min="3" max="5" value="3"></div>
+    <label class="chk"><input type="checkbox" id="post" checked> Allow light session on post-shift day (after sleep)</label>
+  </fieldset>
+  <fieldset><legend>Where</legend>
+    <div class="seg"><label><input type="radio" name="loc" id="loc_home" value="home" checked>Home gym</label><label><input type="radio" name="loc" id="loc_gym" value="gym">Millennium Fitness Centre</label></div>
+    <small id="gymnote"></small>
+    <div id="eq"></div>
+  </fieldset>
+  <fieldset><legend>Diet</legend>
+    <select id="diet" class="dt">
+      <option value="carn" selected>Carnivore</option><option value="keto">Keto</option>
+      <option value="low">Low-carb Caribbean</option><option value="bal">Balanced Caribbean plate</option>
+      <option value="med">Mediterranean</option><option value="veg">Vegetarian / plant-forward</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="if"> Add 16:8 intermittent fasting</label>
+  </fieldset>
+  <fieldset><legend>Health conditions</legend><div id="ail"></div></fieldset>
+  <button id="copy" type="button">Copy plan as text</button> <small id="copied"></small>
+</aside>
+
+<div id="out">
+<!-- ===== CALENDAR (the main picture) ===== -->
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font:600 13px Oswald,sans-serif;text-align:center}
+.d{border:2px solid var(--line);border-radius:6px;min-height:72px;padding:4px 6px;font-size:13px;line-height:1.25}
+.d .n{font-weight:600}
+.d.W{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px);color:var(--mute)}
+.d.T{border-color:var(--red);background:var(--red);color:#fff}
+.d.T.L{background:transparent;color:var(--ink)}
+.d b{display:block;font:600 22px/1 Oswald,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0 0}
+</style>
+<section>
+  <h2>Four weeks from this Monday</h2>
+  <p class="mute" id="calnote"></p>
+  <div class="cal" id="cal"></div>
+  <div class="legend"><span>■ Red = full session</span><span>□ Red outline = light post-shift session</span><span>▨ Hatched = shift (no training)</span></div>
+</section>
+
+<!-- ===== SESSIONS ===== -->
+<style>
+.ses{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));margin-top:12px}
+.card{border-top:6px solid var(--red);background:var(--soft);padding:14px 16px;border-radius:0 0 8px 8px}
+.card.am{border-top-color:var(--ink)}
+.card ol{padding-left:20px;margin:.3em 0}
+.card li{margin:.45em 0}
+.card .blk{font:600 14px Oswald,sans-serif;margin-top:10px;color:var(--red)}
+.cue{display:block;font-size:13px;color:var(--mute)}
+.reps{display:block;font-weight:600}
+.reps s{color:var(--mute);font-weight:400}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--red);color:var(--red);border-radius:4px;padding:0 5px;margin-left:6px}
+.chg{font-size:13px;color:var(--red)}
+</style>
+<section style="margin-top:32px">
+  <h2>Your split: push, pull, lower</h2>
+  <p id="phase"></p>
+  <div class="ses" id="ses"></div>
+</section>
+
+<!-- ===== NUTRITION ===== -->
+<style>
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:13px;font-weight:600;color:#fff}
+.bar span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+ul.notes{padding-left:20px}ul.notes li{margin:.4em 0}
+.warn{border-left:5px solid var(--red);padding:8px 12px;background:var(--soft);margin:8px 0}
+</style>
+<section style="margin-top:32px">
+  <h2>Food</h2>
+  <p id="kcal"></p>
+  <div class="bar" id="macro"></div>
+  <ul class="notes" id="dnotes"></ul>
+  <div id="dwarn"></div>
+</section>
+
+<!-- ===== PREDICTION ===== -->
+<style>
+.rows div{display:grid;grid-template-columns:90px minmax(0,1fr) 110px;gap:8px;align-items:center;margin:4px 0;font-size:14px}
+.rows i{display:block;height:18px;background:var(--ink);border-radius:3px}
+.rows .r i{background:var(--red)}
+</style>
+<section style="margin-top:32px">
+  <h2>Prediction — check it against your tape</h2>
+  <p class="mute">Stated before you measure, so we can see honestly if it misses. Rule of thumb only: 3,500 kcal ≈ 1 lb fat; waist drops ≈ 1 in per 8 lb lost (your last 3 months beat this rule about 4×).</p>
+  <div class="rows" id="pred"></div>
+</section>
+
+<!-- ===== HEALTH NOTES ===== -->
+<section style="margin-top:32px">
+  <h2>Health adjustments in force</h2>
+  <ul class="notes" id="anotes"></ul>
+</section>
+
+<!-- ===== MEASUREMENT TRACKER ===== -->
+<style>
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td input{width:90px;min-height:40px;padding:4px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.up{color:var(--red);font-weight:600}.dn{font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section style="margin-top:32px">
+  <h2>Measurements vs 23 Sep 2026</h2>
+  <p class="mute">Measure every 4 weeks, same time of day (morning, before food, after the bathroom), tape at the navel. Values save in this browser only.</p>
+  <table class="stack" id="meas"><thead><tr><th>Site</th><th>23/9/2026</th><th>Now</th><th>Change</th></tr></thead><tbody></tbody></table>
+  <p><button id="savem" type="button">Save today's entry</button> <small id="savedm"></small></p>
+  <div id="mlog" class="mute"></div>
+</section>
+<p class="mute" style="margin-top:32px">Educational planner, not medical advice. Your doctor cleared you to train with the back injury; re-check with them before adding new conditions or changing diabetes or blood-pressure medication alongside a diet change. Generated 2026-12-17T23:35:00-04:00 · v1.2.0</p>
+</div>
+</main>
+
+<script>
+{ // ---- one block scope so nothing leaks to window ----
+const $=i=>document.getElementById(i);
+const LS='wc-planner-v1'; // localStorage key for measurement log (kept from v1.0.0)
+
+// ---------- EQUIPMENT ----------
+// [code, label]; home gym = dumbbells, bench, heavy bag (as stated)
+const EQ=[['db','Dumbbells'],['bench','Adjustable bench'],['bag','Heavy bag'],['cable','Cable station (rope, handles)'],['ohpm','Shoulder press machine'],['pecdeck','Pec deck / reverse fly'],['latpd','Lat pulldown'],['rowm','Chest-supported row machine'],['legext','Leg extension machine'],['legcurl','Leg curl machine'],['calfm','Calf raise machine']];
+const HOME=['db','bench','bag'];
+const GYM=EQ.map(e=>e[0]); // assumed commercial gym — untick what isn't there
+
+// ---------- AILMENTS (common in T&T) ----------
+const AIL=[['back','Lower back (long-term, cleared)',1],['hbp','High blood pressure'],['t2d','Type 2 diabetes / pre-diabetes'],['chol','High cholesterol'],['gout','Gout / high uric acid'],['knee','Knee pain / osteoarthritis'],['shoulder','Shoulder impingement'],['asthma','Asthma'],['feet','Plantar fasciitis / heel pain']];
+const ANOTE={
+ back:'Weighted crunch → weighted dead bug, lying leg raise → bent-knee reverse crunch (both keep the low back flat). Brace before every heavy rep. On the bag, rotate from hips and feet, not the low back. Untick if your back tolerates the originals.',
+ hbp:'4-rep sets removed (rep floor stays at 6) and effort capped at RPE 7. Breathe out on the push, never hold your breath.',
+ t2d:'Fasted bag work plus low-carb eating plus glucose-lowering medication can cause lows — check glucose before the morning routine for 2 weeks and tell your doctor.',
+ chol:'Get a lipid panel every 3–6 months on this diet; favour fish, chicken and lean beef over fatty cuts and processed meat.',
+ gout:'Hydrate before fasted work (3 L+ daily); limit organ meats, sardines, shellfish and beer. Skip calf raises and step-ups during a flare.',
+ knee:'Leg extensions in the top half of the range only; step-ups → goblet box squat.',
+ shoulder:'Overhead press → neutral-grip seated press stopping at forehead height; pec deck and skull crushers removed; punch at 70% snap.',
+ asthma:'Add 3 minutes to the warm-up, inhaler at hand, avoid smoke or bush-fire haze.',
+ feet:'Pivot on the ball of the foot on the bag; calf raises slow, no bouncing; calf stretch daily.'};
+
+// ---------- EXERCISES ----------
+// s=slot, n=name, e=equipment needed, a=avoid if ailment, c=cue; first valid option in a slot is used
+const EX=[
+ {s:'flat',n:'Flat dumbbell bench press',e:['db','bench'],a:[],c:'Controlled 3 s lowering. Heavy dumbbells: kick them up off the knees and lower to the thighs to finish.'},
+ {s:'flat',n:'Push-up (weighted vest or deficit)',e:[],a:[],c:'Body straight, chest to floor.'},
+ {s:'incline',n:'Incline dumbbell bench press (30°)',e:['db','bench'],a:[],c:'Upper chest thickness; elbows ~45°.'},
+ {s:'incline',n:'Feet-elevated push-up',e:['bench'],a:[],c:'Feet on bench, upper-chest bias.'},
+ {s:'ohp',n:'Seated overhead machine press',e:['ohpm'],a:['shoulder'],c:'Back fully supported against the pad.'},
+ {s:'ohp',n:'Seated dumbbell press (bench upright)',e:['db','bench'],a:['shoulder'],c:'Back flat on pad; ribs down, no arch.'},
+ {s:'ohp',n:'Neutral-grip seated dumbbell press',e:['db','bench'],a:[],c:'Palms facing, stop at forehead height.'},
+ {s:'lat',n:'Cable lateral raise',e:['cable'],a:[],c:'Strict, no torso swing; lead with the elbow.'},
+ {s:'lat',n:'Dumbbell lateral raise',e:['db'],a:[],c:'Strict, no torso swing; stop at shoulder height.'},
+ {s:'tri',n:'Tricep rope pushdown',e:['cable'],a:[],c:'Elbows pinned, split the rope at the bottom.'},
+ {s:'tri',n:'Dumbbell skull crusher (bench)',e:['db','bench'],a:['shoulder'],c:'Lower to the forehead, elbows pointing up.'},
+ {s:'tri',n:'Close-grip push-up',e:[],a:[],c:'Hands under shoulders, elbows tight.'},
+ {s:'abs1',n:'Weighted crunch (floor or machine)',e:[],a:['back'],c:'Plate on chest, curl ribs to hips.'},
+ {s:'abs1',n:'Weighted dead bug',e:['db'],a:[],c:'Light dumbbell held over chest; low back glued to floor.'},
+ {s:'abs1',n:'Dead bug',e:[],a:[],c:'Low back glued to floor.'},
+ {s:'rowcs',n:'Chest-supported row machine',e:['rowm'],a:[],c:'Chest pressed into the pad — zero low-back load.'},
+ {s:'rowcs',n:'Chest-supported incline dumbbell row',e:['db','bench'],a:[],c:'Chest on the 30–45° bench, pull to the hips.'},
+ {s:'vpull',n:'Lat pulldown (wide or neutral grip)',e:['latpd'],a:[],c:'Squeeze lats, bar to upper chest, no swinging.'},
+ {s:'vpull',n:'Dumbbell pullover (bench)',e:['db','bench'],a:['shoulder'],c:'Lat stretch to ear level only.'},
+ {s:'vpull',n:'One-arm dumbbell row, lat bias',e:['db','bench'],a:[],c:'Pull elbow to hip pocket, not to the armpit.'},
+ {s:'row2',n:'Seated cable row',e:['cable'],a:[],c:'Chest tall; chest-supported attachment if available.'},
+ {s:'row2',n:'One-arm dumbbell row (bench supported)',e:['db','bench'],a:[],c:'Hand and knee on the bench, flat back.'},
+ {s:'rdelt',n:'Reverse pec deck',e:['pecdeck'],a:[],c:'Pull shoulders back for posture.'},
+ {s:'rdelt',n:'Seated dumbbell rear-delt fly',e:['db','bench'],a:[],c:'Chest on thighs or incline bench, thumbs down slightly.'},
+ {s:'curl',n:'Seated dumbbell bicep curl',e:['db','bench'],a:[],c:'Straight back against the pad, no momentum.'},
+ {s:'conc',n:'Concentration curl',e:['db'],a:[],c:'Elbow on inner thigh, squeeze 1 s.'},
+ {s:'legext',n:'Seated leg extension',e:['legext'],a:[],c:'Pause 1 s at the top.'},
+ {s:'legext',n:'Goblet squat to bench, tempo 3-1-1',e:['db','bench'],a:[],c:'Home quad substitute; upright torso, touch-and-go.'},
+ {s:'hamcurl',n:'Lying or seated hamstring curl',e:['legcurl'],a:[],c:'Slow 3 s return.'},
+ {s:'hamcurl',n:'Hamstring bridge, heels on bench',e:['bench'],a:[],c:'Home hamstring substitute; drive heels down, hips up.'},
+ {s:'thrust',n:'Dumbbell hip thrust (bench)',e:['db','bench'],a:[],c:'Biggest muscle in the body, no spinal compression. Chin tucked, 1 s squeeze.'},
+ {s:'thrust',n:'Glute bridge',e:[],a:[],c:'2 s hold at the top.'},
+ {s:'calf',n:'Standing or seated calf raise machine',e:['calfm'],a:[],c:'Full stretch, 1 s pause at the top.'},
+ {s:'calf',n:'Single-leg dumbbell calf raise (on a step)',e:['db'],a:[],c:'Full stretch, 1 s pause at the top.'},
+ {s:'step',n:'Step-up to low bench (bodyweight or cable)',e:['bench'],a:['knee'],c:'Drive through the heel, no push-off from the back foot.'},
+ {s:'step',n:'Goblet box squat',e:['db','bench'],a:[],c:'Knee-friendly substitute.'},
+ {s:'fly',n:'Low-to-high cable fly',e:['cable'],a:[],c:'Second chest hit of the rotation; squeeze 1 s.'},
+ {s:'fly',n:'Pec deck',e:['pecdeck'],a:['shoulder'],c:'Stop with hands in line with the chest.'},
+ {s:'fly',n:'Dumbbell squeeze press',e:['db','bench'],a:[],c:'Press the bells together hard the whole rep.'},
+ {s:'abs2',n:'Lying leg raise (hands under hips)',e:[],a:['back'],c:'Lower only as far as the low back stays down.'},
+ {s:'abs2',n:'Reverse crunch, knees bent',e:[],a:[],c:'Curl hips off the floor, lower over 3 s.'}];
+
+// ---------- SESSIONS (his split) ----------
+// s=slot, b=base reps weeks 1-6, h=heavy reps weeks 8-11 (his original), c=compound, ss=superset letter, u=unit
+const SES=[
+ {id:'A',t:'Chest, shoulders & triceps (upper push)',items:[
+   {s:'flat',b:[10,8,6,6],h:[8,6,4,4],c:1},
+   {s:'incline',b:[10,8,8],h:[8,6,6],c:1},
+   {s:'ohp',b:[10,8,8,6],h:[8,6,6,4],c:1},
+   {s:'lat',b:[12,10,10,8],h:[10,8,8,6],ss:'1'},
+   {s:'tri',b:[10,8,8,8],h:[8,6,6,6],ss:'1'},
+   {s:'abs1',b:['12–15','12–15','12–15'],h:['12–15','12–15','12–15']}],
+  str:['Doorway chest stretch 2 × 30 s/side','Overhead triceps & lat stretch 2 × 30 s/side','Cross-body shoulder stretch 2 × 30 s/arm','Cobra 2 × 30 s, only if pain-free (sphinx on the elbows is gentler)']},
+ {id:'B',t:'Back, rear delts & biceps (upper pull)',items:[
+   {s:'rowcs',b:[10,8,6,6],h:[8,6,4,4],c:1},
+   {s:'vpull',b:[10,8,8,8],h:[8,6,6,6],c:1},
+   {s:'row2',b:[10,8,8],h:[8,6,6],c:1},
+   {s:'rdelt',b:[12,10,10,8],h:[10,8,8,6],ss:'2'},
+   {s:'curl',b:[10,8,8,8],h:[8,6,6,6],ss:'2'},
+   {s:'conc',b:[10,10,10],h:[8,8,8],u:'/arm'}],
+  str:['Lat & upper-back bench stretch 2 × 30 s','Bicep & forearm wall stretch 2 × 30 s/arm','Upper trap & neck stretch 2 × 30 s/side','Cat-cow 2 × 45 s']},
+ {id:'C',t:'Lower body, chest touch & abs (zero spine loading)',items:[
+   {s:'legext',b:[12,10,8,8],h:[12,10,8,8]},
+   {s:'hamcurl',b:[12,10,8,8],h:[12,10,8,8]},
+   {s:'thrust',b:[12,10,10],h:[10,8,8],c:1,nw:1},
+   {s:'step',b:[10,10,10],h:[10,10,10],c:1,u:'/leg'},
+   {s:'calf',b:[15,12,10,10],h:[15,12,10,10],ss:'3'},
+   {s:'fly',b:[15,12,12],h:[12,10,10],ss:'3',nw:1},
+   {s:'abs2',b:['12–15','12–15','12–15'],h:['15–20','15–20','15–20']}],
+  str:['Standing quad stretch 2 × 30 s/leg','Seated hamstring stretch, flat back 2 × 30 s/leg','Calf wall stretch 2 × 30 s/leg','Kneeling hip-flexor stretch 2 × 30 s/side']}];
+
+// ---------- DIETS ----------
+const DIET={
+ carn:{n:'Carnivore',c:15,notes:['Protein target is easy — aim for 2 palm-sized portions per meal.','It is working: down 6.2 lb and 3 in of waist since 23/9. Keep weighing fatty cuts, cheese and butter so the deficit holds as you get lighter.','Fasted bag work in T&T heat: a pinch of salt in a glass of water before the morning routine prevents light-headedness.','If the heavy 4–6-rep sets feel flat when fasted, have 2–3 eggs or some meat 60–90 min before lifting.'],w:['chol','gout','t2d']},
+ keto:{n:'Keto',c:30,notes:['Meat, fish, eggs plus non-starchy veg: callaloo, bodi, ochro, pak choi, cabbage, cucumber.','Keep oils measured — 1 tbsp = 120 kcal.'],w:['chol','t2d']},
+ low:{n:'Low-carb Caribbean',c:100,notes:['One fist of provision, rice, roti or dhal after the session only.','Stewed / grilled chicken or fish, plenty of vegetables, channa as a carb-protein mix.','Doubles, roti skins and pelau are the calorie traps — pick one treat meal a week.'],w:['t2d']},
+ bal:{n:'Balanced Caribbean plate',pct:.40,notes:['Half plate vegetables, quarter lean protein, quarter starch.','Swap sugary drinks and juices for water or unsweetened mauby/sorrel.'],w:[]},
+ med:{n:'Mediterranean',pct:.40,notes:['Fish 3×/week (kingfish, carite, tuna), olive oil measured, beans, vegetables, fruit.','Best evidence base for heart health and blood pressure.'],w:[]},
+ veg:{n:'Vegetarian / plant-forward',pct:.45,notes:['Hitting the protein target needs eggs, Greek yoghurt, channa, lentils, tofu, plus a protein powder.','Dhal, channa and aloo curries are calorie-dense — measure the oil.'],w:[]}};
+const DWARN={chol:'Carnivore/keto often raise LDL cholesterol — get bloods checked now and 8–12 weeks in.',gout:'Red meat and organ-heavy diets raise uric acid — high gout-flare risk. Discuss with your doctor.',t2d:'Low-carb plus diabetes medication (especially insulin or sulfonylureas) can cause dangerous lows, more so with fasted exercise — doctor must adjust doses.'};
+
+// ---------- HELPERS ----------
+const val=i=>+$(i).value;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); // local date string
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}; // local midnight
+const DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- BUILD STATIC CONTROLS ----------
+$('shift').value=ymd(new Date(Date.now()+DAY)); // default: tomorrow — set your real date
+$('eq').innerHTML=EQ.map(([k,l])=>`<label class="chk"><input type="checkbox" id="eq_${k}"> ${l}</label>`).join('');
+$('ail').innerHTML=AIL.map(([k,l,on])=>`<label class="chk"><input type="checkbox" id="ail_${k}" ${on?'checked':''}> ${l}</label>`).join('');
+function setEq(){ // reset equipment ticks to the chosen location's defaults
+  const list=$('loc_gym').checked?GYM:HOME;
+  EQ.forEach(([k])=>$('eq_'+k).checked=list.includes(k));
+  $('gymnote').textContent=$('loc_gym').checked?'Millennium Fitness Centre\'s equipment list could not be read from Facebook — the machines in your split are assumed. Untick anything they don\'t have and exercises swap automatically.':'Machines in your split are swapped for dumbbell/bench versions at home.';
+}
+
+// ---------- CORE CALCULATIONS ----------
+function body(){
+  const w=val('wt'),h=val('ht'),a=val('age'),wa=val('waist'),n=val('neck'),cyc=val('cyc');
+  const kg=w*.4536,cm=h*2.54;
+  const bmr=10*kg+6.25*cm-5*a+5;                                    // Mifflin-St Jeor (male)
+  const bf=Math.max(5,86.010*Math.log10(wa-n)-70.041*Math.log10(h)+36.76); // US Navy method
+  const lean=w*(1-bf/100),fat=w-lean;
+  const lift=val('per')*val('mins')/60*5*kg/7;                      // lifting ~5 METs, spread per day
+  const bag=$('morn').checked?7.5*kg*0.15*(cyc-1)/cyc:0;            // 9 min bag ~7.5 METs (+plank) on non-shift days
+  const tdee=bmr*1.25+lift+bag;                                     // desk/shift work baseline ×1.25
+  let target=tdee-val('def');const floor=target<bmr;if(floor)target=bmr;
+  const prot=Math.round(lean*1.1);                                  // ≈1.1 g per lb lean mass
+  return{w,h,wa,bmr,bf,lean,fat,tdee,target,floor,prot,bag,bmi:w*703/(h*h),whtr:wa/h};
+}
+function have(){return new Set(EQ.map(e=>e[0]).filter(k=>$('eq_'+k).checked))}
+function ails(){return new Set(AIL.map(a=>a[0]).filter(k=>$('ail_'+k).checked))}
+function pick(slot,H,A){ // first option for slot that fits equipment + ailments
+  return EX.find(x=>x.s===slot&&x.e.every(q=>H.has(q))&&!x.a.some(z=>A.has(z)))||null;
+}
+function phase(w,A){ // periodisation by programme week; heavy = his original pyramid
+  let p=w<=3?{n:'Groove (weeks 1–3)',heavy:0,rpe:'7',dl:0,why:'rep floor 6 while your joints catch up with the loads'}:
+        w<=6?{n:'Build (weeks 4–6)',heavy:0,rpe:'8',dl:0,why:'same reps, heavier weights'}:
+        w===7?{n:'Deload (week 7)',heavy:0,rpe:'6',dl:1,why:'last set of each exercise dropped'}:
+        w<=11?{n:'Heavy (weeks 8–11)',heavy:1,rpe:'8–9',dl:0,why:'your original 4-rep pyramid'}:
+              {n:'Deload + re-measure (week 12)',heavy:0,rpe:'6',dl:1,why:'last set dropped; measure at the end of the week'};
+  if(A.has('hbp')){p.heavy=0;p.rpe='≤7';p.why+='; 4-rep sets stay off for blood pressure'}
+  return p;
+}
+
+// ---------- SCHEDULE ----------
+function schedule(){
+  const t0=(()=>{const x=parse(ymd(new Date()));x.setDate(x.getDate()-((x.getDay()+6)%7));return x})(),s=parse($('shift').value||ymd(new Date())),cyc=val('cyc'),per=val('per'),allowR=$('post').checked;
+  const days=[];
+  for(let i=0;i<28;i++){const d=new Date(t0.getTime()+i*DAY);const off=((Math.round((d-s)/DAY)%cyc)+cyc)%cyc;days.push({d,ty:off===0?'W':off===1?'R':'F',tr:0,light:0})}
+  const wk=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)}; // Monday key
+  const cnt={};const c=d=>cnt[wk(d.d)]||0;const inc=d=>{cnt[wk(d.d)]=c(d)+1;d.tr=1};
+  days.forEach((d,i)=>{if(d.ty==='F'&&c(d)<per&&!days[i-1]?.tr)inc(d)});          // pass 1: free days, spaced
+  if(allowR)days.forEach(d=>{if(d.ty==='R'&&c(d)<per){inc(d);d.light=1}});           // pass 2: post-shift, light
+  days.forEach(d=>{if(d.ty==='F'&&!d.tr&&c(d)<per)inc(d)});                         // pass 3: fill free days
+  let k=0;days.forEach(d=>{if(d.tr)d.ses=SES[k++%3].id});                           // A→B→C rotation
+  return days;
+}
+
+// ---------- RENDER ----------
+function render(){
+  ['age','wt','ht','waist','neck','mins','per','week','def','cyc'].forEach(i=>$(i+'_o').textContent=
+    i==='def'?val(i)+' kcal':i==='week'?'Week '+val(i):i==='mins'?val(i)+' min':i==='cyc'?val(i)+' days':val(i));
+  const B=body(),H=have(),A=ails(),P=phase(val('week'),A),D=DIET[$('diet').value];
+
+  // header
+  const lb=val('def')*7/3500;
+  $('verdict').textContent=`${B.bf.toFixed(1)}% estimated body fat. Eat about ${Math.round(B.target/10)*10} kcal with ${B.prot} g protein a day, run your push / pull / lower split ${val('per')}× a week on off-shift days, and expect roughly ${lb.toFixed(1)} lb a week down. The bag and the lifting build the shape; only overall fat loss shrinks the paunch.`;
+  const k=[['Body fat (Navy)',B.bf.toFixed(1)+'%',1],['Fat mass',B.fat.toFixed(0)+' lb'],['Lean mass',B.lean.toFixed(0)+' lb'],['Target kcal',Math.round(B.target),1],['Protein',B.prot+' g'],['Waist ÷ height',B.whtr.toFixed(2)+(B.whtr>.5?' ↑':'')],['BMI',B.bmi.toFixed(1)]];
+  $('kpis').innerHTML=k.map(([l,v,h])=>`<div class="${h?'hot':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+
+  // calendar
+  const days=schedule();
+  const lead=(days[0].d.getDay()+6)%7;
+  $('cal').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="h">${x}</div>`).join('')+
+    '<div></div>'.repeat(lead)+days.map(d=>{
+      const cls='d '+(d.ty==='W'?'W':'')+(d.tr?' T':'')+(d.light?' L':'');
+      const lab=d.ty==='W'?'Shift':d.tr?`<b>${d.ses}</b>${d.light?'light: −1 set, RPE ≤6':'full'}`:d.ty==='R'?'Post-shift: AM bag only':'AM bag + walk';
+      return `<div class="${cls}"><span class="n">${d.d.getDate()} ${d.d.toLocaleString('en',{month:'short'})}</span><br>${lab}</div>`}).join('');
+  const n=days.filter(d=>d.tr).length;
+  $('calnote').textContent=`${n} sessions in 28 days (${(n/4).toFixed(1)}/week), rotating A → B → C regardless of weekday. A ${val('cyc')}-day shift cycle gives only about ${(7*(val('cyc')-2)/val('cyc')).toFixed(1)} fully free days a week${$('post').checked?', so post-shift days carry a lighter session once you have slept 6 h+':' — tick the post-shift option if you want to reach your weekly target'}. On a training morning the bag routine is your warm-up: do it once, not twice.`;
+
+  // sessions: rep scheme by phase, then trim to the time budget
+  const warm=9+(A.has('asthma')?3:0),str=8,budget=val('mins')-warm-str;
+  $('phase').innerHTML=`<b>${esc(P.n)}</b>: ${esc(P.why)}. Effort RPE ${esc(P.rpe)} on the top set. Rest 90–120 s on compound lifts, 60 s on isolation, none between superset partners (S1, S2…). Double progression: once every set hits its reps with clean form, add the smallest weight jump.`;
+  const am=`<article class="card am"><h3>Morning bag routine</h3>
+      <div class="blk">On waking, fasted · 12–15 min · non-shift days</div>
+      <ol><li>Bag 3 × 3 min: jabs, crosses, heavy hooks, body shots, high cadence<span class="cue">Weeks 1–3: 30 s breather between rounds. ${A.has('back')?'Turn from the hips and back foot, not the low back. ':''}${A.has('feet')?'Pivot on the ball of the foot. ':''}${A.has('shoulder')?'Hooks at 70% snap. ':''}${H.has('bag')?'':'No bag ticked: shadowbox with light dumbbells (≤2 lb) instead.'}</span></li>
+      <li>Plank 2 × 45–60 s<span class="cue">Squeeze glutes, ribs down, keep breathing.</span></li></ol>
+      <p class="chg">What it really does: about ${Math.round(B.bag*(val('cyc'))/(val('cyc')-1)||0)} kcal per morning plus core and conditioning work. It slims the waist only through that calorie burn — rotation can't spot-reduce belly fat.</p></article>`;
+  $('ses').innerHTML=am+SES.map(s=>{
+    // resolve each item: exercise, reps for the phase, deload drop
+    let it=s.items.map(x=>{const ex=pick(x.s,H,A);let r=(P.heavy?x.h:x.b).slice();if(P.dl)r=r.slice(0,-1);return{...x,ex,r,cut:0}}).filter(x=>x.ex);
+    const est=()=>it.reduce((t,x)=>t+(x.r.length-x.cut)*(x.ss?1.0:x.c?2.25:1.5),0);
+    // trim: drop last sets from isolation (then compound) items, bottom-up, never below 2 sets
+    for(const pass of[0,1])for(let i=it.length-1;i>=0&&est()>budget;i--){const x=it[i];if((pass||!x.c)&&x.r.length-x.cut>2)x.cut++}
+    const row=x=>{const sets=x.r.map((v,i)=>i>=x.r.length-x.cut?`<s>${v}</s>`:v).join(' · ');
+      return `<li>${esc(x.ex.n)}${x.ss?`<span class="tag">S${x.ss}</span>`:''}${x.nw?'<span class="tag">added</span>':''}<span class="reps">${sets}${x.u?' '+x.u:''}</span><span class="cue">${esc(x.ex.c)}</span></li>`};
+    return `<article class="card"><h3>Workout ${s.id}: ${esc(s.t)}</h3>
+      <div class="blk">Warm-up · ${warm} min</div><ol><li>The morning bag routine (or its 9 min of bag if you train later), then 2 light ramp-up sets of the first lift</li></ol>
+      <div class="blk">Strength · ≈${Math.round(est())} of ${budget} min</div><ol>${it.map(row).join('')}</ol>
+      ${it.some(x=>x.cut)?'<span class="cue">Struck-through sets are trimmed to fit your session length.</span>':''}
+      <div class="blk">Targeted stretches · ${str} min</div><ol>${s.str.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></article>`}).join('');
+
+  // nutrition
+  const carbs=D.pct?Math.round(B.target*D.pct/4):D.c;
+  const fat=Math.max(30,Math.round((B.target-B.prot*4-carbs*4)/9));
+  const tot=B.prot*4+carbs*4+fat*9,pc=x=>(x/tot*100).toFixed(0);
+  $('kcal').innerHTML=`<b>${D.n}</b>: ${Math.round(B.target)} kcal/day (maintenance ≈ ${Math.round(B.tdee)}). ${B.floor?'<b>Deficit capped</b> so intake never drops below your BMR.':''}`;
+  $('macro').innerHTML=`<span style="width:${pc(B.prot*4)}%;background:var(--red)">Protein ${B.prot} g</span><span style="width:${pc(fat*9)}%;background:#111">Fat ${fat} g</span><span style="width:${pc(carbs*4)}%;background:#777">Carbs ${carbs} g</span>`;
+  const notes=[...D.notes];if($('if').checked)notes.push('16:8 fasting: eat between e.g. 12 pm and 8 pm on off days, with the first meal soon after lifting. On shift days eat to stay alert — fasting is optional there.');
+  notes.push('Shift days: pack 2–3 protein-heavy meals, keep caffeine before 3 am, then sleep in a dark, cool room after 9 am.');
+  $('dnotes').innerHTML=notes.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('dwarn').innerHTML=D.w.filter(z=>A.has(z)).map(z=>`<div class="warn">${esc(DWARN[z])}</div>`).join('');
+
+  // prediction (weeks 0,4,8,12)
+  const rows=[0,4,8,12].map(wk=>({wk,w:B.w-wk*lb,wa:B.wa-(wk*lb)/8}));
+  const mx=B.w;$('pred').innerHTML=rows.map(r=>`<div><span>${r.wk?'Week '+r.wk:'Now'}</span><i style="width:${(r.w/mx*100).toFixed(1)}%"></i><span>${r.w.toFixed(1)} lb</span></div>`).join('')+
+    rows.map(r=>`<div class="r"><span>${r.wk?'Week '+r.wk:'Now'}</span><i style="width:${(r.wa/B.wa*100).toFixed(1)}%"></i><span>${r.wa.toFixed(2)} in waist</span></div>`).join('');
+
+  // ailment notes
+  $('anotes').innerHTML=[...A].map(z=>`<li><b>${esc(AIL.find(a=>a[0]===z)[1])}:</b> ${esc(ANOTE[z])}</li>`).join('')||'<li>None ticked — your original exercises are shown.</li>';
+}
+
+// ---------- MEASUREMENTS ----------
+const BASE=[['Weight (lb)',239],['Chest',44],['Shoulders',22],['Bicep L',13.5],['Bicep R',13.75],['Wrist L',7.25],['Wrist R',7],['Hips',44.25],['Waist',46],['Thigh L',28.75],['Thigh R',28.5],['Calf L',15],['Calf R',15],['Neck',16.5]];
+const NOW={0:232.8,8:43}; // latest readings 2026-12-17
+$('meas').tBodies[0].innerHTML=BASE.map(([l,b],i)=>`<tr><td>${l}</td><td>${b}</td><td><input type="number" step="0.25" id="m${i}" value="${NOW[i]??b}" aria-label="${l} now"></td><td id="c${i}"></td></tr>`).join('');
+function meas(){BASE.forEach(([l,b],i)=>{const d=+$('m'+i).value-b;$('c'+i).innerHTML=`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(2)}</span>`})}
+function showLog(){let L=[];try{L=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){}
+  $('mlog').innerHTML=L.length?'Saved: '+L.map(e=>`${esc(e.d)} — ${esc(e.v[0])} lb, waist ${esc(e.v[8])}"`).join(' · '):''}
+$('savem').addEventListener('click',()=>{try{const L=JSON.parse(localStorage.getItem(LS)||'[]');L.push({d:ymd(new Date()),v:BASE.map((_,i)=>+$('m'+i).value)});localStorage.setItem(LS,JSON.stringify(L));$('savedm').textContent='Saved.'}catch(e){$('savedm').textContent='This browser blocks saving — copy the numbers instead.'}showLog()});
+
+// ---------- COPY PLAN ----------
+$('copy').addEventListener('click',async()=>{
+  const txt=[$('verdict').textContent,'',$('calnote').textContent,'',$('phase').innerText,'',
+    ...[...document.querySelectorAll('.card')].map(c=>c.innerText),'',$('kcal').innerText,...[...document.querySelectorAll('#dnotes li,#anotes li')].map(l=>'- '+l.innerText)].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied.'}catch(e){$('copied').textContent='Copy blocked here.'}});
+
+// ---------- EVENTS ----------
+document.querySelectorAll('input[name=loc]').forEach(r=>r.addEventListener('change',()=>{setEq();render()}));
+$('ctl').addEventListener('input',render);$('ctl').addEventListener('change',render);
+$('meas').addEventListener('input',meas);
+setEq();render();meas();showLog();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
+<!-- ISO END: 2026-12-17T23:35:00-04:00 -->
