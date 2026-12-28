@@ -1,6 +1,6 @@
 # Illustrations and demos
 
-Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects, choosing server and AI hardware, and working out household energy and vehicle running costs, and a training and nutrition planner built around shift work.
+Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects, choosing server, storage and AI hardware, and working out household energy and vehicle running costs. There is also a training and nutrition planner built around shift work.
 
 Site: https://wanderingcloudclaudeai.github.io/illustrations-and-demos/
 
@@ -16,6 +16,7 @@ Site: https://wanderingcloudclaudeai.github.io/illustrations-and-demos/
 | Nissan AD Wagon fuel calculator | Litres, cost and fill-ups for any distance, from a real fuel log, comparing Premium, Super, CNG and electric over 2027, with a short-trip model | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/nissan-ad-fuel-calculator/) | [v2.0.1](archive/nissan-ad-fuel-calculator/nissan-ad-fuel-calculator_2026-12-28T09-30-13_v2.0.1.html) |
 | Shift-cycle fat-loss planner | Push / pull / lower strength split, morning heavy-bag routine, calorie and protein targets and a measurement tracker, scheduled around a 24-hour shift every third day | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/shift-fat-loss-planner/) | [v1.2.0](archive/shift-fat-loss-planner/shift-fat-loss-planner_2026-12-17T23-35-00_v1.2.0.html) (also [v1.0.0](archive/shift-fat-loss-planner/shift-fat-loss-planner_2026-12-17T22-48-00_v1.0.0.html), [v1.1.0](archive/shift-fat-loss-planner/shift-fat-loss-planner_2026-12-17T23-31-00_v1.1.0.html)) |
 | GPU partitioning scenarios | Compare ways to share one graphics card between virtual machines or containers on Windows Server 2025 and Linux, with and without licence fees, including motherboard, power supply and cost | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/gpu-partitioning/) | [v2.1.0](archive/gpu-partitioning/gpu-partitioning_2026-12-28T09-45-35_v2.1.0.html) (also [v2.0.0](archive/gpu-partitioning/gpu-partitioning_2026-12-28T09-42-03_v2.0.0.html)) |
+| Storage Spaces enclosure planner | Compare 16 USB, USB4, Thunderbolt and SAS drive enclosures for tiered Windows Storage Spaces on Server 2025, with 10 ready-made scenarios, capacity, speed and cost estimates, and a PowerShell script | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/storage-spaces-planner/) | [v3.0.0](archive/storage-spaces-planner/storage-spaces-planner_2026-12-28T09-38-17_v3.0.0.html) |
 
 ## Layout
 
