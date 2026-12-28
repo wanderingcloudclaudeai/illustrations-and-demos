@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!-- ============================================================================
+  File      : GPU-Partitioning_Scenarios_v2.1_20261228T094535-0400.html
+  Version   : 2.1
+  Generated : 2026-12-28T09:45:35-04:00
+  For       : Wandering Cloud
+  Purpose   : Compare ways to share one GPU between virtual machines, with prices.
+  History   : 2.1 (2026-12-28T09:45:35-04:00) licence-free methods, scenarios, cards and filter added.
+              2.0 (2026-12-28T09:42:03-04:00) first interactive page.
+              1.0 (2026-10-02T23:19:25-04:00) document only; no page.
+============================================================================ -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU partitioning scenarios</title>
+<meta name="claude:search" content="Interactive comparison of GPU partitioning for virtual machines on Windows Server 2025 and Linux. Groups scenario costs into licence-free and licensed bars, with a build calculator for GPU, motherboard, power supply and licences, and a searchable list of partitionable NVIDIA, AMD and Intel GPUs. White page with a green band. Also: vGPU, SR-IOV, MIG, GPU-P calculator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+/* Colours for light and dark, then shared text, table and control rules */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--mist:light-dark(#eafaf2,#0f2419);--line:light-dark(#c9ddd2,#28463a);--soft:light-dark(#47524c,#a9bdb2);--g:#00a862;--deep:light-dark(#00593a,#7fe0b4);--warn:light-dark(#a3330b,#ffb08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:20ch}h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+p{max-width:70ch;margin:10px 0}a{color:var(--deep)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.mist{background:var(--mist)}.green{background:var(--g);color:#0b0b10}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+label{display:block;font-size:14px;font-weight:600}
+select,input{width:100%;min-height:44px;font:16px Inter,system-ui,sans-serif;padding:8px 10px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink);margin-top:4px}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}.green :focus-visible{outline-color:#0b0b10}
+small,.small{font-size:14px;color:var(--soft)}html{scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.stack{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>
+// On phones each table cell shows its own column name
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})
+</script>
+</head>
+<body>
+
+<!-- Finding first: headline and the scenario chart -->
+<style>
+.green p{color:#0b0b10}.ctl{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}.ctl label{flex:1 1 130px;max-width:220px}
+.green select{background:#fff;color:#0b0b10;border-color:#0b0b10}
+.row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 104px;gap:4px 16px;align-items:center;width:100%;padding:9px 0;border:0;border-top:1px solid #0b0b1055;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.row:hover b{text-decoration:underline}.bar{display:flex;height:24px;background:#0b0b1018}.bar i{display:block;height:100%}
+.row .num{font:500 20px "Space Grotesk",Inter,sans-serif}.row b{font-weight:600}.row small{color:#0b0b10;display:block}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;grid-row:2;height:16px}}
+.grp{font-size:22px;margin:26px 0 8px}
+</style>
+<header class="band green"><div class="in">
+<h1>You can share a GPU without paying licence fees</h1>
+<p>Five sharing methods avoid NVIDIA's yearly fee for each running VM. In return you give up vendor support, CUDA or Windows apps, depending on the method. Choose a scenario to load it into the calculator.</p>
+<div class="ctl">
+<label for="cv">VMs or containers<select id="cv"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option></select></label>
+<label for="cy">Years of use<select id="cy"><option>1</option><option selected>3</option><option>5</option></select></label>
+<label for="cl">NVIDIA licence<select id="cl"><option value="vws">vWS, CUDA, $250</option><option value="vpc">vPC, no CUDA, $50</option></select></label>
+</div>
+<div class="key" id="key"></div>
+<div id="chart"></div>
+<p class="small" style="color:#0b0b10">US$, before freight, duty and VAT. A new board also needs a CPU and memory, which aren't in these bars. Prepared for Wandering Cloud, 28 December 2026.</p>
+</div></header>
+
+<!-- Licence-free methods -->
+<section class="band mist" id="free"><div class="in"><h2>Five free ways to share, and one free fallback</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Method</th><th>Cards</th><th>Host</th><th>Who shares</th><th>CUDA</th><th>The catch</th></tr></thead><tbody id="ft"></tbody></table></div>
+<p>For a fully free software stack, use Proxmox VE without a subscription, Ubuntu Server or Debian, with Linux guests or containers. Windows guests still need their own Windows licences.</p>
+<p>vgpu_unlock is not on this list. It makes older GeForce cards look like vGPU cards, but NVIDIA's guest driver still expects a paid licence.</p>
+</div></section>
+
+<!-- Calculator -->
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f .w{grid-column:1/-1}
+.tot{font:500 clamp(40px,6vw,64px)/1 "Space Grotesk",Inter,sans-serif}.warn{color:var(--warn);margin:8px 0}.ok{color:var(--deep);margin:8px 0}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="build"><div class="in"><h2>Build your own scenario</h2>
+<div class="two"><form class="f" id="form">
+<label class="w" for="bh">Host system<select id="bh"><option value="lin">Linux (KVM or Proxmox)</option><option value="win">Windows Server 2025 (Hyper-V)</option></select></label>
+<label class="w" for="bg">GPU<select id="bg"></select></label>
+<label class="w" for="bm">Sharing method<select id="bm"></select></label>
+<label for="bn">Number of cards<input id="bn" type="number" min="1" max="4" value="1"></label>
+<label for="bp">Price per card, US$<input id="bp" type="number" min="0" step="1"></label>
+<label class="w" for="bb">Motherboard<select id="bb"></select></label>
+<label for="bk">CPU and memory, US$<input id="bk" type="number" min="0" step="10" value="0"></label>
+<label for="bs">Power supply<select id="bs"><option value="auto">Buy the right size</option><option value="keep">Keep the one I have</option></select></label>
+<label for="bv">VMs or containers<input id="bv" type="number" min="1" max="64" value="4"></label>
+<label for="by">Years<input id="by" type="number" min="1" max="10" value="3"></label>
+<label for="bl">NVIDIA licence<select id="bl"><option value="vws">RTX vWS (CUDA)</option><option value="vpc">vPC (no CUDA)</option></select></label>
+<label for="br">TT$ per US$<input id="br" type="number" min="0" step="0.0001" value="6.7795"></label>
+<label class="w" for="bx">Freight, duty and VAT on hardware, %<input id="bx" type="number" min="0" max="200" step="0.5" value="0"></label>
+</form><div aria-live="polite" id="out"></div></div></div></section>
+
+<!-- Every partitionable GPU -->
+<style>.flt{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:12px;margin:16px 0}.big{min-width:1180px}.yes{color:var(--deep);font-weight:600}@media(max-width:700px){.flt{grid-template-columns:1fr 1fr}}@media(max-width:600px){.big{min-width:0}}</style>
+<section class="band mist" id="gpus"><div class="in"><h2>Every GPU that can be shared</h2>
+<p>Each card has a matching motherboard class and a minimum power supply. The supply size is my estimate for that board's CPU, leaving the unit at about 72% load.</p>
+<div class="flt">
+<label for="q">Search<input id="q" type="search" placeholder="Name or note"></label>
+<label for="fv">Vendor<select id="fv"><option value="">All</option><option>NVIDIA</option><option>AMD</option><option>Intel</option></select></label>
+<label for="fh">Host<select id="fh"><option value="">Either</option><option value="win">Windows official</option><option value="lin">Linux official</option></select></label>
+<label for="ff">Free sharing<select id="ff"><option value="">Any</option><option value="vm">Free for VMs</option><option value="ct">Free for containers</option></select></label>
+<label for="fs">Sort by<select id="fs"><option value="">Vendor and class</option><option value="price">Price</option><option value="vram">Memory</option><option value="watts">Power</option></select></label>
+</div><p class="small" id="cnt"></p>
+<div class="scroll"><table class="stack big"><thead><tr><th>GPU</th><th>Memory</th><th>Power, cooling</th><th>Server 2025</th><th>Linux</th><th>Free routes</th><th>Most VMs</th><th>Motherboard</th><th>Min PSU</th><th>US$</th><th>Notes</th></tr></thead><tbody id="gt"></tbody></table></div>
+<p class="small">Prices: most are GPU Poet's average of the three lowest listings, December 2026, new and used mixed. “Oct” is carried over from the October document. “Launch” is a launch price from general knowledge. Most-VM figures use the smallest profile; real use needs more memory for each VM.</p>
+</div></section>
+
+<!-- Boards and power supplies -->
+<section class="band"><div class="in"><h2>Motherboards and power supplies</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Motherboard</th><th>Processor</th><th>Slots</th><th>Best for</th><th>Watch for</th><th>US$</th></tr></thead><tbody id="bt"></tbody></table></div>
+<h3 style="font-size:22px;margin:32px 0 8px">Power supplies used in the calculator</h3>
+<table class="stack"><thead><tr><th>Unit</th><th>Watts</th><th>US$</th></tr></thead><tbody id="pt"></tbody></table>
+</div></section>
+
+<!-- Linux hosts and middleware -->
+<section class="band mist" id="linux"><div class="in"><h2>Linux hosts that can do this</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Host</th><th>NVIDIA vGPU</th><th>AMD SR-IOV</th><th>Intel Arc Pro</th><th>In short</th></tr></thead><tbody id="ht"></tbody></table></div>
+<h2 style="margin-top:44px">Middleware you'll need</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Job</th><th>Software</th><th>Applies to</th><th>What it does</th></tr></thead><tbody id="mt"></tbody></table></div>
+</div></section>
+
+<!-- Checks and limits -->
+<section class="band"><div class="in"><h2>Check these before buying</h2>
+<ul>
+<li>In your BIOS, look for SR-IOV Support and Re-Size BAR Support. Arc Pro needs both. The Tesla T4 needs neither.</li>
+<li>Insta360 Studio needs Windows or macOS. The free routes for it are GPU-PV, an Arc Pro slice, or a whole card given to one Windows VM. Containers won't run it.</li>
+<li>Passive cards rely on case airflow. The calculator adds US$40 per card for a duct and blower, which is my estimate.</li>
+<li>Windows guest licences, storage, a case and any Red Hat or Proxmox subscription are not included.</li>
+<li>Exchange rate is from 2 October 2026. Update it in the calculator.</li>
+</ul>
+<h3 style="font-size:22px;margin-top:28px">Main sources</h3><p id="src"></p></div></section>
+
+<script>
+{
+// ---- Shared data: US$ prices, watts, partition limits. null price = none found. ----
+// need: "sriov" = host BIOS must offer SR-IOV; "rebar" = also Resizable BAR; "none" = neither
+// lic: "vgpu" = NVIDIA vGPU per VM; "aie" = NVIDIA AI Enterprise per GPU; "none" = no licence
+// win / lin: "yes" official, "comm" community method, "part" limited, "no" not available
+// tier: "slot" any board, "tower" desktop board, "rack" server airflow, "oem" complete server only
+const GPUS=[
+["RTX PRO 6000 Blackwell Server","NVIDIA","Blackwell",96,600,"passive","yes","yes",48,"sriov","vgpu","rack",17983,"D","MIG 4 ways, then time-sliced"],
+["RTX PRO 4500 Blackwell Server","NVIDIA","Blackwell",32,165,"passive","yes","yes",16,"sriov","vgpu","tower",5540,"D","MIG 2 ways, then time-sliced"],
+["RTX PRO 5000 Blackwell 72 GB","NVIDIA","Blackwell",72,300,"active","no","part",null,"sriov","vgpu","tower",null,"-","vGPU listed for RHEL KVM 9.6 since 20.2; absent from the Ubuntu 21.0 list"],
+["RTX 6000 Ada","NVIDIA","Ada",48,300,"active","yes","yes",32,"sriov","vgpu","tower",7043,"D","Desktop cooler; display outputs must be switched off"],
+["RTX 5880 Ada","NVIDIA","Ada",48,285,"active","yes","yes",32,"sriov","vgpu","tower",null,"-","Desktop cooler; display outputs must be switched off"],
+["RTX 5000 Ada","NVIDIA","Ada",32,250,"active","yes","yes",32,"sriov","vgpu","tower",4000,"E","Desktop cooler. Launch price only; no current price found"],
+["L40S","NVIDIA","Ada",48,350,"passive","yes","yes",32,"sriov","vgpu","rack",8731,"D",""],
+["L40","NVIDIA","Ada",48,300,"passive","yes","yes",32,"sriov","vgpu","rack",7533,"D",""],
+["L20","NVIDIA","Ada",48,275,"passive","yes","yes",32,"sriov","vgpu","rack",null,"-","China market"],
+["L4","NVIDIA","Ada",24,72,"passive","yes","yes",24,"sriov","vgpu","slot",3539,"D","Low profile, powered by the slot"],
+["L2","NVIDIA","Ada",24,75,"passive","yes","yes",24,"sriov","vgpu","slot",null,"-","China market"],
+["RTX A6000","NVIDIA","Ampere",48,300,"active","no","yes",32,"sriov","vgpu","tower",null,"-","Whole-card (DDA) only on Windows Server"],
+["RTX A5500","NVIDIA","Ampere",24,230,"active","no","yes",24,"sriov","vgpu","tower",null,"-","Whole-card (DDA) only on Windows Server"],
+["RTX A5000","NVIDIA","Ampere",24,230,"active","no","yes",24,"sriov","vgpu","tower",2217,"D","Proxmox's own test card. Whole-card only on Windows Server"],
+["A40","NVIDIA","Ampere",48,300,"passive","yes","yes",32,"sriov","vgpu","rack",4133,"D","Extended support, to Dec 2027"],
+["A16 (4 GPUs)","NVIDIA","Ampere",64,250,"passive","yes","yes",64,"sriov","vgpu","rack",4195,"O","16 GB and 16 VMs on each of 4 GPUs"],
+["A10","NVIDIA","Ampere",24,150,"passive","yes","yes",24,"sriov","vgpu","tower",3879,"D","A 1 Dec report had it at 2,673"],
+["A2","NVIDIA","Ampere",16,60,"passive","yes","yes",16,"sriov","vgpu","slot",1399,"O","Low profile, powered by the slot"],
+["Tesla T4","NVIDIA","Turing",16,70,"passive","no","yes",16,"none","vgpu","slot",468,"D","No SR-IOV needed. Extended support, to Dec 2027"],
+["Tesla V100 PCIe 32 GB","NVIDIA","Volta",32,250,"passive","no","yes",32,"none","vgpu","tower",973,"D","vGPU 19 branch only, to Jul 2028"],
+["Tesla V100 PCIe 16 GB","NVIDIA","Volta",16,250,"passive","no","yes",16,"none","vgpu","tower",350,"D","vGPU 19 branch only, to Jul 2028"],
+["Quadro RTX 8000","NVIDIA","Turing",48,295,"active","no","yes",32,"none","vgpu","tower",null,"-","vGPU 19 branch only, to Jul 2028"],
+["Quadro RTX 6000","NVIDIA","Turing",24,295,"active","no","yes",24,"none","vgpu","tower",null,"-","vGPU 19 branch only, to Jul 2028"],
+["Tesla M10 (4 GPUs)","NVIDIA","Maxwell",32,225,"passive","no","yes",32,"none","vgpu","tower",null,"-","vGPU 19 branch only, to Jul 2028"],
+["Tesla P40","NVIDIA","Pascal",24,250,"passive","no","part",24,"none","vgpu","tower",276,"D","vGPU 16 branch; support ended Jul 2026"],
+["Tesla P100 16 GB","NVIDIA","Pascal",16,250,"passive","no","part",16,"none","vgpu","tower",180,"D","vGPU 16 branch; support ended Jul 2026"],
+["Tesla P4","NVIDIA","Pascal",8,75,"passive","no","part",8,"none","vgpu","slot",null,"-","vGPU 16 branch; support ended Jul 2026. Mobile sibling: P6"],
+["Tesla M60 (2 GPUs)","NVIDIA","Maxwell",16,300,"passive","no","part",32,"none","vgpu","tower",null,"-","vGPU 16 branch; support ended Jul 2026. Mobile sibling: M6"],
+["H200 NVL","NVIDIA","Hopper",141,600,"passive","no","yes",7,"sriov","aie","rack",62000,"D","Compute only. Dec report: about 36,000, some pre-production"],
+["H100 PCIe","NVIDIA","Hopper",80,350,"passive","no","yes",7,"sriov","aie","rack",45698,"D","Compute only. Dec report: 35,320"],
+["A100 PCIe 80 GB","NVIDIA","Ampere",80,300,"passive","no","yes",7,"sriov","aie","rack",13065,"D","Compute only; the cheapest listings admit ECC faults"],
+["A30","NVIDIA","Ampere",24,165,"passive","no","yes",4,"sriov","aie","tower",2459,"D","Compute only"],
+["B200 / B300 (SXM)","NVIDIA","Blackwell",180,1000,"passive","no","yes",7,"sriov","aie","oem",null,"-","Sold only inside complete servers"],
+["RTX PRO 6000 Blackwell Workstation","NVIDIA","Blackwell",96,600,"active","no","part",4,"none","none","tower",16333,"D","MIG for containers on Linux; no vGPU for VMs"],
+["RTX PRO 6000 Blackwell Max-Q","NVIDIA","Blackwell",96,300,"active","no","part",4,"none","none","tower",20841,"D","MIG for containers on Linux; no vGPU for VMs"],
+["RTX PRO 5000 Blackwell 48 GB","NVIDIA","Blackwell",48,300,"active","no","part",2,"none","none","tower",6673,"D","MIG for containers on Linux; no vGPU for VMs"],
+["RTX PRO 4500 Blackwell Workstation","NVIDIA","Blackwell",32,200,"active","no","part",2,"none","none","tower",3300,"O","MIG listed in NVIDIA's newer guides; containers only"],
+["GeForce GTX 900 / 10 / 16, RTX 20","NVIDIA","Maxwell to Turing",null,250,"active","comm","comm",null,"none","vgpu","tower",null,"-","vgpu_unlock on Linux; GTX 970 excluded"],
+["Other GeForce RTX 30 / 40 / 50","NVIDIA","Ampere to Blackwell",null,300,"active","comm","cont",null,"none","none","tower",null,"-","GPU-PV on Hyper-V, containers on Linux; no vGPU"],
+["GeForce RTX 5060 Ti 16 GB","NVIDIA","Blackwell",16,180,"active","comm","cont",null,"none","none","tower",798,"D","No hardware split; shares through free software"],
+["GeForce RTX 5060 Ti 8 GB (your candidate)","NVIDIA","Blackwell",8,180,"active","comm","cont",null,"none","none","tower",499,"O","8 GB is thin once it is shared"],
+["GeForce RTX 5070 Ti","NVIDIA","Blackwell",16,300,"active","comm","cont",null,"none","none","tower",1386,"D","No hardware split; shares through free software"],
+["GeForce RTX 3090","NVIDIA","Ampere",24,350,"active","comm","cont",null,"none","none","tower",1671,"D","24 GB; mostly used cards"],
+["RTX PRO 4000 Blackwell","NVIDIA","Blackwell",24,140,"active","comm","cont",null,"none","none","tower",2689,"D","Driver officially supports Server 2025; GPU-PV itself doesn't"],
+["Radeon RX 9060 XT 16 GB","AMD","RDNA 4",16,160,"active","unv","cont",null,"none","none","tower",668,"D","Native context for Linux VMs is experimental"],
+["Radeon AI PRO R9700","AMD","RDNA 4",32,300,"active","unv","cont",null,"none","none","tower",1800,"D","Native context for Linux VMs is experimental"],
+["Radeon PRO V710","AMD","RDNA 3",28,158,"passive","part","yes",12,"sriov","none","tower",null,"-","Azure rental; not sold at retail. On Microsoft's GPU-P list"],
+["Instinct MI210","AMD","CDNA 2",64,300,"passive","no","yes",1,"sriov","none","rack",null,"-","In AMD's SR-IOV list; check VF count in the GIM notes"],
+["Instinct MI300X","AMD","CDNA 3",192,750,"passive","no","yes",8,"sriov","none","oem",30783,"D","OAM module; complete servers only"],
+["Instinct MI325X","AMD","CDNA 3",256,1000,"passive","no","yes",8,"sriov","none","oem",17409,"D","OAM module; complete servers only"],
+["Instinct MI350X / MI355X","AMD","CDNA 4",288,1000,"passive","no","yes",8,"sriov","none","oem",null,"-","OAM module; complete servers only"],
+["Radeon PRO V620","AMD","RDNA 2",32,300,"passive","no","part",null,"sriov","none","rack",null,"-","Built for cloud SR-IOV, but no row in AMD's current table"],
+["Arc Pro B70","Intel","Battlemage",32,230,"active","no","comm",7,"rebar","none","tower",1749,"D","Forum guide covers it; VM limit assumed equal to the B60"],
+["Arc Pro B60","Intel","Battlemage",24,200,"active","no","comm",7,"rebar","none","tower",873,"D","Firmware sets the limit: 6, 7 and 24 reported"],
+["Arc Pro B50","Intel","Battlemage",16,70,"active","no","yes",2,"rebar","none","slot",596,"D","2 × 8 GB. Low profile, powered by the slot"],
+["Data Center GPU Flex 170","Intel","Alchemist",16,150,"passive","no","yes",31,"sriov","none","tower",null,"-","Needs Intel's out-of-tree i915 driver"],
+["Data Center GPU Flex 140","Intel","Alchemist",12,75,"passive","no","yes",62,"sriov","none","slot",null,"-","Two GPUs on a card; out-of-tree i915 driver"],
+["Core 12th to 14th gen, Core Ultra iGPUs","Intel","Xe",null,0,"active","no","comm",7,"sriov","none","slot",null,"-","SR-IOV; not Lunar Lake. Needs an Intel board"],
+["Core 7th to 11th gen iGPUs","Intel","Gen9 to Xe-LP",null,0,"active","no","comm",null,"none","none","slot",null,"-","Older GVT-g method; Rocket Lake yes, Tiger Lake no"],
+].map(a=>Object.fromEntries("name,vendor,arch,vram,watts,cool,win,lin,max,need,lic,tier,price,basis,note".split(",").map((k,i)=>[k,a[i]])));
+
+// Sharing methods: who they suit, cost and limits. free = no GPU licence fee
+const METHODS=[
+{id:"sriov",free:1,name:"Hardware slices (SR-IOV)",cards:"Intel Arc Pro B50/B60/B70, 12th gen and newer Intel graphics, AMD V710 and Instinct",host:"Linux",shares:"VMs, Windows or Linux",cuda:"No",catch:"Arc guest drivers are beta. AMD cards aren't sold at retail"},
+{id:"gpupv",free:1,name:"Hyper-V GPU-PV",cards:"GeForce and RTX PRO workstation cards; Radeon unverified on Server 2025",host:"Windows Server 2025",shares:"Windows VMs",cuda:"Usually",catch:"Unsupported. No Vulkan, no hard memory limits, and Windows updates have broken it"},
+{id:"lxc",free:1,name:"Shared containers",cards:"Almost any GPU, including GeForce and the Tesla T4",host:"Linux (Proxmox LXC, Docker, Incus)",shares:"Containers",cuda:"Yes, on NVIDIA",catch:"No Windows apps. One memory pool, so one job can starve the others"},
+{id:"mig",free:1,name:"MIG with containers",cards:"RTX PRO 4500/5000/6000 Blackwell, A30, A100, H100, H200",host:"Linux",shares:"Containers, 2 to 7 per card",cuda:"Yes",catch:"Hard memory limits, but the cards are costly and there are no Windows apps"},
+{id:"native",free:1,name:"VirtIO-GPU native context",cards:"Mainly Radeon; NVIDIA's own driver isn't covered",host:"Linux (Incus 7.3 or newer)",shares:"Linux VMs",cuda:"No",catch:"New and experimental; no Windows guest support"},
+{id:"whole",free:1,name:"Whole card to one VM",cards:"Any card. Windows graphics on data-center NVIDIA cards still needs RTX vWS",host:"Both",shares:"1 VM per card",cuda:"Yes, on NVIDIA",catch:"Not shared, but the most dependable free route"},
+{id:"vgpu",free:0,name:"NVIDIA vGPU",cards:"NVIDIA data-center, RTX A5000 to A6000 and RTX Ada cards",host:"Both",shares:"VMs, Windows or Linux",cuda:"With RTX vWS",catch:"US$50 or US$250 for each running VM, every year"},
+];
+// Methods that fit a card on a host ("lin" or "win"); first one is the default
+function methods(g,h){
+  const r=[],vg=g.lic==="vgpu"&&!g.name.startsWith("GeForce");
+  if(vg&&["yes","part"].includes(g[h]))r.push("vgpu");
+  if(h==="lin"&&g.vendor!=="NVIDIA"&&["yes","comm","part"].includes(g.lin))r.push("sriov");
+  if(h==="win"&&g.vendor==="NVIDIA"&&g.cool==="active"&&(g.win==="comm"||/Workstation|Max-Q|48 GB|72 GB/.test(g.name)))r.push("gpupv");
+  if(h==="lin"&&/RTX PRO (4500|5000|6000)|^A30|^A100|^H100|^H200/.test(g.name))r.push("mig");
+  if(h==="lin"&&/^Radeon (RX|AI)/.test(g.name))r.push("native");
+  if(h==="lin")r.push("lxc");
+  r.push("whole");return r;
+}
+const migMax=g=>/6000/.test(g.name)?4:/PRO/.test(g.name)?2:g.name==="A30"?4:7;
+
+// id, name, socket, slots, US$, CPU watts allowed for, SR-IOV / ReBAR state, note
+const BOARDS=[
+{id:"own",name:"ASRock B450M/ac R2.0 (yours)",cpu:"AM4 · your Ryzen 7 5700G",slots:"1 × PCIe 3.0 x16",price:0,cpuW:88,state:"check",parts:false,use:"T4 and other cards that skip SR-IOV; slot-powered cards if the BIOS shows SR-IOV",note:"SR-IOV and Resizable BAR are both unconfirmed on this board"},
+{id:"b650",name:"ASRock Rack B650D4U",cpu:"AM5 · Ryzen 7000/8000, EPYC 4004",slots:"1 × PCIe 5.0 x16, 1 × x4",price:319,cpuW:170,state:"ok",parts:true,use:"One card up to 350 W",note:"Micro-ATX, remote management, clean IOMMU groups reported"},
+{id:"x870",name:"ASUS ProArt X870E-Creator WiFi",cpu:"AM5 · Ryzen",slots:"2 × PCIe 5.0 (x16, or x8 + x8)",price:550,cpuW:170,state:"ok",parts:true,use:"Two cards, or one card plus fast networking",note:"CPU slots isolate cleanly; chipset devices are lumped together"},
+{id:"h13",name:"Supermicro H13SSL-N",cpu:"SP5 · EPYC 9004/9005",slots:"3 × PCIe 5.0 x16, 2 × x8",price:645,cpuW:300,state:"ok",parts:true,use:"Passive 300 to 600 W cards in a server chassis",note:"ATX; needs registered DDR5"},
+{id:"romed",name:"ASRock Rack ROMED8-2T",cpu:"SP3 · EPYC 7002/7003",slots:"7 × PCIe 4.0 x16",price:802,cpuW:225,state:"ok",parts:true,use:"Several cards on cheaper DDR4",note:"ATX; dual 10 GbE"},
+{id:"trx50",name:"ASUS Pro WS TRX50-SAGE WiFi",cpu:"sTR5 · Threadripper 7000/9000",slots:"3 × PCIe 5.0 x16 + 2 more",price:921,cpuW:350,state:"ok",parts:true,use:"Multiple Arc Pro cards in a workstation",note:"Board used in the four-card Arc Pro B60 guide"},
+];
+const PSUS=[
+{w:750,name:"Corsair RM750e (ATX 3.1)",price:90},
+{w:850,name:"Corsair RM850x (ATX 3.1)",price:150},
+{w:1000,name:"Corsair RM1000x (ATX 3.1)",price:160},
+{w:1200,name:"Corsair RM1200e",price:205},
+];
+const HOSTS=[
+["Proxmox VE 9.3","Official since vGPU 18; tested with 19.8, 20.4 and 21.1","Not on AMD's host list","Community guide, kernel 7.0","Easiest for one server. NVIDIA tickets need a paid Proxmox subscription"],
+["Ubuntu Server 26.04 / 24.04 / 22.04","Official","Official on all three (GIM 9.4.0.K)","26.04 ships kernel 7.0, above the 6.17 minimum","Best single choice when you want all three vendors"],
+["Red Hat Enterprise Linux 10 / 9 / 8.10, with KVM","Official","RHEL 10.2 and 9.4 hosts","Depends on kernel; not checked","Paid subscription; base for OpenShift Virtualization"],
+["Nutanix AHV","Official, through Nutanix's portal","Not listed","Not listed","Linux KVM underneath; aimed at clusters"],
+["Debian 13","Not on NVIDIA's host list","Instinct passthrough only","Needs a 6.17+ backport kernel","Works, but you assemble it yourself"],
+["Fedora 43+","Not on NVIDIA's host list","Not listed","B50 firmware update worked through fwupd on kernel 6.18","Good for testing Arc; short support life"],
+["Arch, Unraid and similar","Community only","Not listed","Community DKMS drivers","Hobby use"],
+];
+const WARE=[
+["Hypervisor","KVM + QEMU, managed by libvirt/virt-manager or Proxmox","All","Runs the VMs"],
+["Device hand-off","VFIO; mdev on pre-Ampere NVIDIA; SR-IOV virtual functions on newer cards","All","Gives a slice of the GPU to a VM"],
+["NVIDIA partitioning","vGPU host driver, nvidia-smi, pve-nvidia-vgpu-helper, pve-nvidia-sriov service","NVIDIA vGPU cards","Creates the vGPUs"],
+["NVIDIA MIG","mig-parted, DisplayModeSelector on workstation cards","A30, A100, H100, H200, B200, RTX PRO 4500/5000/6000","Hard-splits the chip"],
+["Free sharing on Hyper-V","App Sandbox, the MIT-licensed successor to Easy-GPU-PV (archived June 2026)","GeForce, RTX PRO workstation","Sets up GPU-PV and copies drivers into VMs"],
+["Free sharing on Linux","LXC or Docker device mapping; Incus 7.3 native context","Almost any GPU; Radeon for native context","Shares a card without vGPU"],
+["NVIDIA licensing","Cloud (CLS) or local (DLS) licence server","NVIDIA vGPU cards","Unlocks full speed in each VM"],
+["AMD partitioning","GIM host driver + AMD SMI","V710, Instinct","Creates 1 to 12 virtual functions (V710)"],
+["Intel partitioning","xe kernel driver, GuC firmware 70.54+, fwupd, sriov_numvfs","Arc Pro B-series","Creates the virtual functions"],
+["Intel, older parts","i915-sriov-dkms; Intel's out-of-tree i915; GVT-g","iGPUs, Flex","Same job on older silicon"],
+["Unlocking (unsupported)","vgpu_unlock-rs","GTX 900 to RTX 20","Makes consumer cards look like vGPU cards"],
+["Containers and clusters","NVIDIA Container Toolkit, GPU Operator, KubeVirt, OpenShift Virtualization","Mostly NVIDIA","Shares a GPU between containers or Kubernetes VMs"],
+["Seeing the desktop","Sunshine + Moonlight, Parsec, RDP, HP Anyware","All","Replaces the hypervisor console, which goes blank"],
+];
+const LIC={vws:250,vpc:50};
+const DEF={fan:40,rate:6.7795};
+// GPU name, host, board, years/VMs come from the shared controls
+const SCEN=[
+{id:"t4c",m:"lxc",title:"Tesla T4, containers",gpu:"Tesla T4",host:"lin",board:"own",psu:"keep",why:"Your board. Cheapest shared CUDA for AI. No Windows apps."},
+{id:"b50",m:"sriov",title:"Arc Pro B50, hardware slices",gpu:"Arc Pro B50",host:"lin",board:"own",psu:"keep",why:"Your board, if its BIOS has SR-IOV and Resizable BAR. No CUDA."},
+{id:"nc",m:"native",title:"Radeon RX 9060 XT 16 GB, native context",gpu:"Radeon RX 9060 XT 16 GB",host:"lin",board:"own",psu:"auto",why:"Your board. Linux VMs only, and experimental."},
+{id:"pv6",m:"gpupv",title:"RTX 5060 Ti 16 GB, GPU-PV",gpu:"GeForce RTX 5060 Ti 16 GB",host:"win",board:"own",psu:"auto",why:"Your board, keeping Server 2025. CUDA usually works. Unsupported."},
+{id:"b60",m:"sriov",title:"Arc Pro B60, hardware slices",gpu:"Arc Pro B60",host:"lin",board:"b650",psu:"auto",why:"New AM5 board. 24 GB for Windows or Linux VMs. No CUDA."},
+{id:"pv7",m:"gpupv",title:"RTX 5070 Ti, GPU-PV",gpu:"GeForce RTX 5070 Ti",host:"win",board:"own",psu:"auto",why:"Your board, keeping Server 2025. Faster for games and exports. Unsupported."},
+{id:"t4",m:"vgpu",title:"Tesla T4, vGPU",gpu:"Tesla T4",host:"lin",board:"own",psu:"keep",why:"Your board. Official on Linux and skips the SR-IOV question. Slow."},
+{id:"a2",m:"vgpu",title:"A2, vGPU",gpu:"A2",host:"win",board:"own",psu:"keep",why:"Your board. Cheapest official Server 2025 option. Entry-level speed."},
+{id:"a5000",m:"vgpu",title:"RTX A5000, vGPU",gpu:"RTX A5000",host:"lin",board:"b650",psu:"auto",why:"New AM5 board. Desktop cooler; Proxmox tests with this card."},
+{id:"l4",m:"vgpu",title:"L4, vGPU",gpu:"L4",host:"win",board:"own",psu:"keep",why:"Your board, Server 2025. The simplest official fit at 72 W."},
+{id:"p45",m:"vgpu",title:"RTX PRO 4500 Server, vGPU",gpu:"RTX PRO 4500 Blackwell Server",host:"win",board:"own",psu:"auto",why:"Your board, Server 2025. 32 GB at 165 W. Needs forced air."},
+{id:"p60",m:"vgpu",title:"RTX PRO 6000 Server, vGPU",gpu:"RTX PRO 6000 Blackwell Server",host:"win",board:"b650",psu:"auto",why:"New AM5 board. 96 GB. Needs server-grade airflow."},
+];
+// PSU rule: GPU + CPU + 75 W for the rest, sized so the supply runs at 72% load
+const needW=(g,n,b)=>Math.ceil((g.watts*n+b.cpuW+75)/0.72/50)*50;
+// One cost function used by the chart, the builder and the document
+function cost(o){
+  const g=GPUS.find(x=>x.name===o.gpu),b=BOARDS.find(x=>x.id===o.board),n=o.n||1;
+  const m=o.m||methods(g,o.host||"lin")[0],per1=m==="whole"?1:m==="mig"?migMax(g):["vgpu","sriov"].includes(m)?g.max:null;
+  const cap=per1?per1*n:null,vms=cap?Math.min(o.vms,cap):o.vms,w=needW(g,n,b);
+  const p=PSUS.find(x=>x.w>=w),warn=[];
+  const gp=(o.gpuPrice??g.price),miss=[];
+  if(gp==null)miss.push("the GPU");
+  const card=(gp||0)*n,psu=o.psu==="keep"?0:(p?p.price:0);
+  if(o.psu!=="keep"&&!p)miss.push(`a ${w} W power supply`);
+  const lic=m==="vgpu"?vms*LIC[o.lic||"vws"]*o.years:0;
+  
+  const fan=g.cool==="passive"&&g.tier!=="oem"?DEF.fan*n:0,plat=b.parts?(o.plat||0):0;
+  if(b.parts&&!plat)miss.push("the CPU and memory for the new board");
+  return{g,b,n,m,cap,vms,w,p,card,board:b.price,psu,lic,fan,plat,total:card+b.price+psu+lic+fan+plat,miss,per:g.vram?Math.floor(g.vram*n/vms*10)/10:null};
+}
+
+const $=i=>document.getElementById(i),usd=x=>"$"+Math.round(x).toLocaleString("en-US");   // short helpers
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PARTS=[["card","GPU","#0b0b10"],["board","Motherboard","#fff"],["psu","Power supply","#ffe14d"],["fan","Card cooling","#7a1f5c"],["lic","Licences","#c9f5df"]]; // chart segments
+const word={yes:"Official",part:"Limited",comm:"Community",cont:"Containers",unv:"Unverified",no:"No"};                      // support labels
+const basis={D:"",O:" (Oct)",E:" (launch)"};                                             // price age labels
+const rows=(a)=>a.map(r=>"<tr>"+r.map(c=>`<td>${c}</td>`).join("")+"</tr>").join("");     // table rows
+const boardFor=g=>g.name.startsWith("Core ")?"Intel board with VT-d for that CPU":g.tier==="oem"?"Complete server only":g.tier==="rack"?"H13SSL-N or ROMED8-2T, server chassis":g.need==="none"&&g.tier==="slot"?"Yours, or B650D4U":g.tier==="slot"?"B650D4U; yours if BIOS allows":"B650D4U or ProArt X870E";
+const psuFor=g=>g.tier==="oem"||g.name.startsWith("Core ")?"With system":needW(g,1,BOARDS.find(b=>b.id===(g.tier==="rack"?"h13":"b650"))).toLocaleString("en-US")+" W";
+
+$("key").innerHTML=PARTS.map(p=>`<span><i style="background:${p[2]};border:1px solid #0b0b10"></i>${p[1]}</span>`).join("");
+// Scenario chart: every bar uses the same cost function as the calculator
+function chart(){
+  const o={vms:+$("cv").value,years:+$("cy").value,lic:$("cl").value};
+  const r=SCEN.map(s=>({s,c:cost({...s,...o})})).sort((a,b)=>a.c.total-b.c.total),m=Math.max(...r.map(x=>x.c.total));
+  const bar=({s,c})=>`<button class="row" type="button" data-s="${s.id}"><span><b>${s.title}</b><small>${c.vms<o.vms?`Only ${c.vms} VMs. `:""}${s.host==="win"?"Server 2025":"Linux"}. ${s.why}</small></span><span class="bar">${PARTS.map(p=>`<i style="width:${c[p[0]]/m*100}%;background:${p[2]}"></i>`).join("")}</span><span class="num">${usd(c.total)}</span></button>`;
+  $("chart").innerHTML=`<h2 class="grp">No licence fees</h2>${r.filter(x=>x.c.m!=="vgpu").map(bar).join("")}<h2 class="grp">With NVIDIA vGPU licences</h2>${r.filter(x=>x.c.m==="vgpu").map(bar).join("")}`;
+}
+// Calculator lists
+$("bg").innerHTML=["NVIDIA","AMD","Intel"].map(v=>`<optgroup label="${v}">${GPUS.filter(g=>g.vendor===v&&g.vram&&g.tier!=="oem").map(g=>`<option>${esc(g.name)}</option>`).join("")}</optgroup>`).join("");
+$("bb").innerHTML=BOARDS.map(b=>`<option value="${b.id}">${b.name}</option>`).join("");
+const SHORT={sriov:"SR-IOV",gpupv:"GPU-PV",lxc:"Containers",mig:"MIG",native:"Native context"};   // free-route labels
+const freeOf=g=>g.tier==="oem"?(g.vendor==="AMD"?["sriov"]:[]):[...new Set([...methods(g,"lin"),...methods(g,"win")])].filter(m=>SHORT[m]);
+const num=(i,lo,hi)=>Math.min(hi,Math.max(lo,Math.round(+$(i).value)||lo));                // clamp typed numbers
+function setPrice(){const g=GPUS.find(x=>x.name===$("bg").value);$("bp").value=g.price??"";$("bp").placeholder=g.price==null?"No price found":""}
+// Offer only the methods that fit the chosen card and host
+function setMethod(want){const g=GPUS.find(x=>x.name===$("bg").value),l=methods(g,$("bh").value);$("bm").innerHTML=l.map(i=>{const m=METHODS.find(x=>x.id===i);return`<option value="${i}">${m.name}${m.free?" (no licence)":""}</option>`}).join("");if(l.includes(want))$("bm").value=want}
+function build(){
+  const host=$("bh").value,n=num("bn",1,4),want=num("bv",1,64),yrs=num("by",1,10);
+  const c=cost({gpu:$("bg").value,board:$("bb").value,n,vms:want,years:yrs,psu:$("bs").value,lic:$("bl").value,m:$("bm").value,host,plat:Math.max(0,+$("bk").value||0),gpuPrice:$("bp").value===""?null:Math.max(0,+$("bp").value)});
+  const tax=(c.total-c.lic)*Math.max(0,+$("bx").value||0)/100,tot=c.total+tax,g=c.g,w=[],s=g[host];
+  if(g.cool==="passive")w.push("Passive card: it needs ducted air in a desktop case.");
+  const mt=c.m,unit=["lxc","mig"].includes(mt)?"containers":"VMs";
+  if(mt==="vgpu"&&s==="part"||mt==="sriov"&&s==="part")w.push(g.note+".");
+  if(mt==="sriov"&&s==="comm")w.push("Community method, with no vendor support for this setup.");
+  if(["gpupv","native","lxc","mig"].includes(mt))w.push(METHODS.find(x=>x.id===mt).catch+".");
+  if(mt==="gpupv")w.push("Keep Windows guests on the same build as the host.");
+  if(mt==="whole"&&g.lic==="vgpu"&&g.cool==="passive")w.push("Free for compute. Windows graphics on this card still needs RTX vWS, which isn't in the total.");
+  if(c.cap&&want>c.cap)w.unshift(`This setup stops at ${c.cap} ${c.cap===1?unit.slice(0,-1):unit}. The cost uses ${c.cap}.`);
+  if(!c.cap&&["vgpu","sriov"].includes(mt))w.push("No verified VM limit for this card.");
+  if(g.need==="rebar"&&c.b.state==="check"&&mt!=="sriov")w.push("Arc cards need Resizable BAR, which is unconfirmed on your board.");
+  if(["vgpu","sriov"].includes(mt)&&g.need!=="none"&&c.b.state==="check")w.push(g.need==="rebar"?"Your board must show SR-IOV and Resizable BAR in its BIOS. Both are unconfirmed.":"Your board must show SR-IOV in its BIOS. It is unconfirmed.");
+  if(n>1&&["own","b650"].includes(c.b.id)||n>2&&c.b.id==="x870")w.push("This board doesn't have enough full-size slots for that many cards.");
+  if(g.tier==="rack"&&!["h13","romed"].includes(c.b.id))w.push("Built for a server chassis. A desktop board can run it only with strong forced air.");
+  if($("bs").value==="keep")w.push(`Your current supply should be rated for at least ${c.w.toLocaleString("en-US")} W.`);
+  if(c.miss.length)w.push("Not in the total: "+c.miss.join("; ")+".");
+  const lines=[[`${n} × ${g.name}`,c.card],[c.b.name,c.board],["CPU and memory",c.plat],[$("bs").value==="keep"?"Existing power supply":c.p?c.p.name:`${c.w} W supply (not priced)`,c.psu],["Duct and blower",c.fan],[`Licences, ${c.vms} ${c.vms>1?"VMs":"VM"} for ${yrs} ${yrs>1?"years":"year"}`,c.lic],["Freight, duty and VAT",tax]].filter((l,i)=>i<2||l[1]>0||i===3);
+  $("out").innerHTML=`<div class="tot">${usd(tot)}</div><p>About TT$${Math.round(tot*Math.max(0,+$("br").value||0)).toLocaleString("en-US")}. ${c.per?`About ${c.per} GB of video memory for each of ${c.vms} ${c.vms>1?unit:unit.slice(0,-1)}, if used evenly.`:""}</p><table><tbody>${lines.map(l=>`<tr><td>${esc(l[0])}</td><td class="num">${usd(l[1])}</td></tr>`).join("")}</tbody></table>`+(c.m==="vgpu"?"":`<p class="ok">No GPU licence fee.</p>`)+(s==="yes"&&["vgpu","sriov"].includes(c.m)?`<p class="ok">Officially supported on this host type.</p>`:"")+w.map(x=>`<p class="warn">${esc(x)}</p>`).join("");
+}
+// GPU list with search, filters and sorting
+function list(){
+  const q=$("q").value.trim().toLowerCase(),v=$("fv").value,h=$("fh").value,s=$("fs").value,f=$("ff").value;
+  let r=GPUS.filter(g=>(!v||g.vendor===v)&&(!h||g[h]==="yes")&&(!f||freeOf(g).some(m=>(f==="vm"?["sriov","gpupv","native"]:["lxc","mig"]).includes(m)))&&(!q||(g.name+g.arch+g.note).toLowerCase().includes(q)));
+  if(s)r=[...r].sort((a,b)=>(a[s]??1e9)-(b[s]??1e9));
+  $("cnt").textContent=`${r.length} of ${GPUS.length} entries`;
+  $("gt").innerHTML=rows(r.map(g=>[`<b>${esc(g.name)}</b><br><small>${g.vendor} ${g.arch}</small>`,g.vram?g.vram+" GB":"Varies",g.watts?`${g.watts} W, ${g.cool}`:"In the CPU",`<span class="${g.win}">${word[g.win]}</span>`,`<span class="${g.lin}">${word[g.lin]}</span>`,freeOf(g).map(m=>SHORT[m]).join(", ")||"None",g.max??"No fixed limit",boardFor(g),psuFor(g),g.price==null?"None found":usd(g.price)+basis[g.basis],esc(g.note)]));
+}
+$("ft").innerHTML=rows(METHODS.filter(m=>m.free).map(m=>[`<b>${m.name}</b>`,m.cards,m.host,m.shares,m.cuda,m.catch]));
+$("bt").innerHTML=rows(BOARDS.map(b=>[`<b>${b.name}</b>`,b.cpu,b.slots,b.use,b.note,b.price?usd(b.price):"Owned"]));
+$("pt").innerHTML=rows(PSUS.map(p=>[p.name,p.w.toLocaleString("en-US")+" W",usd(p.price)]));
+$("ht").innerHTML=rows(HOSTS.map(r=>[`<b>${r[0]}</b>`,...r.slice(1)]));$("mt").innerHTML=rows(WARE.map(r=>[`<b>${r[0]}</b>`,...r.slice(1)]));
+$("src").innerHTML=[["NVIDIA vGPU 21, Windows Server","https://docs.nvidia.com/vgpu/21.0/grid-vgpu-release-notes-microsoft-windows-server/validated-platforms.html"],["NVIDIA vGPU 21, Ubuntu","https://docs.nvidia.com/vgpu/21.0/grid-vgpu-release-notes-ubuntu/validated-platforms.html"],["NVIDIA MIG guide","https://docs.nvidia.com/datacenter/tesla/mig-user-guide/620/supported-gpus.html"],["Proxmox vGPU wiki","https://pve.proxmox.com/wiki/NVIDIA_vGPU_on_Proxmox_VE"],["AMD ROCm requirements","https://rocm.docs.amd.com/projects/install-on-linux/en/latest/reference/system-requirements.html"],["Arc Pro B60/B70 guide","https://forum.level1techs.com/t/the-ultimate-battlemage-battlematrix-proxmox-sr-iov-setup-for-intel-b60-and-b70-gpus/254024"],["Easy-GPU-PV","https://github.com/jamesstringerparsec/Easy-GPU-PV"],["Incus native context","https://byteiota.com/incus-73-shared-gpu-acceleration/"],["Proxmox container sharing","https://forum.proxmox.com/threads/use-vgpu-on-lxc.85771/post-684239"],["GPU Poet prices","https://gpupoet.com/gpu/ranking/ai/memory-gb"]].map(s=>`<a href="${s[1]}">${s[0]}</a>`).join(" · ");
+// Events: chart controls, scenario click, calculator, filters
+["cv","cy","cl"].forEach(i=>$(i).addEventListener("change",chart));
+function load(id){const s=SCEN.find(x=>x.id===id);$("bh").value=s.host;$("bg").value=s.gpu;$("bb").value=s.board;$("bs").value=s.psu;$("bn").value=1;$("bv").value=$("cv").value;$("by").value=$("cy").value;$("bl").value=$("cl").value;setPrice();setMethod(s.m);build()}
+$("chart").addEventListener("click",e=>{const b=e.target.closest(".row");if(b){load(b.dataset.s);$("build").scrollIntoView()}});
+$("bg").addEventListener("change",()=>{setPrice();setMethod($("bm").value);build()});
+$("form").addEventListener("input",e=>{if(e.target.id==="bh")setMethod($("bm").value);if(e.target.id!=="bg")build()});$("form").addEventListener("submit",e=>e.preventDefault());
+["q","fv","fh","ff","fs"].forEach(i=>$(i).addEventListener("input",list));
+chart();load("b60");list();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
+<!-- End of file. Version 2.1. 2026-12-28T09:45:35-04:00 -->

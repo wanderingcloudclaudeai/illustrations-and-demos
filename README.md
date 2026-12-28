@@ -1,8 +1,10 @@
 # Illustrations and demos
 
-Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects and working out household energy and vehicle running costs, and a training and nutrition planner built around shift work.
+Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on tools for planning real network-engineering projects, choosing server and AI hardware, and working out household energy and vehicle running costs, and a training and nutrition planner built around shift work.
 
 Site: https://wanderingcloudclaudeai.github.io/illustrations-and-demos/
+
+**[Try Claude Pro Free for a week](https://claude.ai/referral/owq-SeFDOw)** (referral link)
 
 ## Table of contents
 
@@ -13,6 +15,7 @@ Site: https://wanderingcloudclaudeai.github.io/illustrations-and-demos/
 | T&TEC bill by tariff and number of meters | Compare a Trinidad and Tobago electricity bill on residential, commercial and industrial rates, before and after the January 2027 surcharge, on 1 to 20 meters | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/ttec-bill-comparison/) | [v1.2.0](archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-28T09-27-05_v1.2.0.html) (also [v1.0.0](archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-23T05-37-06_v1.0.0.html), [v1.1.0](archive/ttec-bill-comparison/ttec-bill-comparison_2026-12-23T05-43-36_v1.1.0.html)) |
 | Nissan AD Wagon fuel calculator | Litres, cost and fill-ups for any distance, from a real fuel log, comparing Premium, Super, CNG and electric over 2027, with a short-trip model | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/nissan-ad-fuel-calculator/) | [v2.0.1](archive/nissan-ad-fuel-calculator/nissan-ad-fuel-calculator_2026-12-28T09-30-13_v2.0.1.html) |
 | Shift-cycle fat-loss planner | Push / pull / lower strength split, morning heavy-bag routine, calorie and protein targets and a measurement tracker, scheduled around a 24-hour shift every third day | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/shift-fat-loss-planner/) | [v1.2.0](archive/shift-fat-loss-planner/shift-fat-loss-planner_2026-12-17T23-35-00_v1.2.0.html) (also [v1.0.0](archive/shift-fat-loss-planner/shift-fat-loss-planner_2026-12-17T22-48-00_v1.0.0.html), [v1.1.0](archive/shift-fat-loss-planner/shift-fat-loss-planner_2026-12-17T23-31-00_v1.1.0.html)) |
+| GPU partitioning scenarios | Compare ways to share one graphics card between virtual machines or containers on Windows Server 2025 and Linux, with and without licence fees, including motherboard, power supply and cost | [Open](https://wanderingcloudclaudeai.github.io/illustrations-and-demos/gpu-partitioning/) | [v2.1.0](archive/gpu-partitioning/gpu-partitioning_2026-12-28T09-45-35_v2.1.0.html) (also [v2.0.0](archive/gpu-partitioning/gpu-partitioning_2026-12-28T09-42-03_v2.0.0.html)) |
 
 ## Layout
 
