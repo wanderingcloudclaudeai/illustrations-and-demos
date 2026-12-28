@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<!-- ISO-8601 timestamp (start): 2026-12-28T09:30:13-04:00 -->
+<!-- FILE: nissan-ad-fuel-calculator_2026-12-28T09-30-13_v2.0.1.html | VERSION: 2.0.1
+REVISION HISTORY
+  2.0.0  2026-12-23T22:01:04-04:00  Claude for Wandering Cloud  First interactive page: distance calculator, 2027 forecast,
+         Premium/Super/CNG/EV comparison, short-trip model, paste-in data refresh. (Numbered to match report Rev 2.0.)
+  2.0.1  2026-12-28T09:30:13-04:00  Claude for Wandering Cloud  Public copy for GitHub Pages: licence plate shown as TRI0001,
+         full HTML document wrapper added. Data, model and results unchanged.
+HOW TO USE: open in any modern browser. Settings and pasted rows are kept in that browser only.
+MODEL: litres = A x km/100 + B x days, fitted to the full-to-full log. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TRI0001 fuel calculator</title>
+<meta name="claude:search" content="Interactive fuel calculator for a Nissan AD Wagon Y11. Set a distance to see litres, cost and fill-ups for a year, compare Premium, Super, CNG and electric, and see how long a tank lasts on short trips. Yellow road-sign look with charts and tables. Also a fuel log, mileage tracker, running-cost forecast.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15140f);--ink:light-dark(#17160f,#f4f0e2);--mut:light-dark(#5a574a,#b5b09d);--rule:light-dark(#dcd8c8,#3a382e);--soft:light-dark(#f6f3e6,#211f18);--sign:light-dark(#ffcf24,#4a3a00);--signink:light-dark(#17160f,#fff3c4);--prem:light-dark(#17160f,#f4f0e2);--sup:light-dark(#d3262f,#ff7a75);--cng:light-dark(#1f63c4,#7fb2ff);--ev:light-dark(#0c7f78,#4fd0c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:auto}
+.top{background:var(--sign);color:var(--signink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+.soft{background:var(--soft)}
+h1,h2,h3,.n{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:20ch;text-wrap:balance}h2{font-size:clamp(27px,3.4vw,36px);text-wrap:balance}h3{font-size:22px}
+p{max-width:68ch;margin:.6em 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+.hero svg{width:100%;display:block}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 28px;margin-top:22px}
+.figs>div{border-top:3px solid currentColor;padding-top:8px}.n{font-size:clamp(28px,3.6vw,42px);font-weight:700;display:block}
+.figs span:last-child{font-size:14px}
+label{font-weight:600;display:block;font-size:15px}
+input,select,textarea,button{font:inherit;font-size:16px;min-height:44px;color:var(--ink);background:var(--bg);border:1.5px solid var(--mut);border-radius:4px;padding:8px 10px;width:100%}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--sup)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--sup);flex:none}
+button{cursor:pointer;font-weight:600;width:auto;padding-inline:18px}
+:focus-visible{outline:3px solid var(--cng);outline-offset:2px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:18px;max-width:440px}.set .w{grid-column:1/-1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:20px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:12px;align-items:center;margin:10px 0}
+.bar i{display:block;height:30px;border-radius:0 4px 4px 0;min-width:2px}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}.note{color:var(--mut);font-size:14px}.chart{width:100%;height:330px;display:block;margin-top:12px}
+.asm{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 20px;margin-top:16px}
+.ck{display:flex;gap:10px;align-items:center;margin-top:12px}
+textarea{min-height:130px;font-size:16px}.btn{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+a{color:inherit}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:1fr 1fr}.bar{grid-template-columns:5.2em minmax(0,1fr) 5.4em}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="band top"><div class="in">
+ <div class="hero"><div><h1 id="head">Fuel for the year</h1>
+  <div class="set"><div><label for="dist">Distance (km)</label><input id="dist" type="number" min="1" inputmode="decimal" value="70"></div>
+  <div><label for="unit">Per</label><select id="unit"><option value="1">day</option><option value="7">week</option><option value="30.4375">month</option><option value="365">year</option></select></div>
+  <div class="w"><label for="rng">Slide: <span id="rl"></span> km a day</label><input id="rng" type="range" min="5" max="200" step="1" value="70"></div>
+  <div class="w"><label for="fuel">Running on</label><select id="fuel"><option value="prem">Premium 95</option><option value="sup">Super 92 (regular)</option><option value="cng">CNG</option><option value="ev">Electric</option></select></div></div></div>
+  <svg viewBox="0 0 520 250" role="img" aria-label="Wagon with a tank gauge"><rect y="196" width="520" height="54" fill="#2b2a25"/><path d="M0 223H520" stroke="#ffcf24" stroke-width="5" stroke-dasharray="44 30"/>
+   <ellipse cx="262" cy="203" rx="205" ry="9" fill="#000" opacity=".35"/>
+   <path d="M62 172 Q58 128 84 118 L112 66 Q118 56 132 56 H306 Q322 56 332 66 L374 112 L440 124 Q462 129 464 150 L466 180 Q466 188 456 188 H74 Q63 188 62 172Z" fill="#fdfdfb"/>
+   <path d="M62 160 H465 L466 180 Q466 188 456 188 H74 Q63 188 62 172Z" fill="#c9cbc8"/>
+   <path d="M106 112 L126 74 Q129 68 136 68 H196 V112Z M206 68 H262 V112 H206Z M272 68 H304 Q313 68 319 75 L350 112 H272Z" fill="#27404f"/><path d="M106 112 L126 74 Q129 68 136 68 H150 L124 112Z M272 68H290L306 112H272Z" fill="#5b7f93"/>
+   <path d="M201 116V184M267 116V184" stroke="#9a9c99" stroke-width="2"/><path d="M212 126h18M278 126h18" stroke="#6d6f6c" stroke-width="4" stroke-linecap="round"/>
+   <path d="M438 130 Q456 134 458 148 H436Z" fill="#ffe9a0"/><path d="M63 128h12v24H62Z" fill="#d3262f"/>
+   <g fill="#17160f"><circle cx="136" cy="186" r="28"/><circle cx="394" cy="186" r="28"/></g><g fill="#b9bbb8"><circle cx="136" cy="186" r="15"/><circle cx="394" cy="186" r="15"/></g>
+   <g transform="translate(150 6)"><rect width="230" height="30" rx="4" fill="#17160f"/><rect id="tk" x="4" y="4" width="160" height="22" rx="2" fill="#ffcf24"/><text id="tkt" x="115" y="21" text-anchor="middle" font-size="15" font-weight="600" fill="#fff" stroke="#17160f" stroke-width="3" paint-order="stroke"></text></g></svg></div>
+ <div class="figs"><div><span class="n" id="f1"></span><span id="f1l"></span></div><div><span class="n" id="f2"></span><span>cost for the year</span></div><div><span class="n" id="f3"></span><span id="f3l"></span></div><div><span class="n" id="f4"></span><span id="f4l"></span></div></div>
+ <p id="warn" style="font-size:15px"></p>
+</div></div>
+
+<div class="band"><div class="in"><h2 id="cmph">What each fuel costs over the same distance</h2><div id="bars" style="margin-top:16px"></div>
+<table class="stack"><thead><tr><th>Option</th><th>Used in a year</th><th>TT$ per km</th><th>TT$ per year</th><th>Saved vs Premium</th><th>Upfront</th><th>Payback</th></tr></thead><tbody id="cmp"></tbody></table>
+<p class="note" id="supn"></p>
+<p class="note">CNG assumes the engine still starts on petrol and the kit costs what NGC quoted in 2021. Electric uses the MG5 Standard Range, an estate car close to the AD in size. Enter an EV's extra price under Assumptions to see its payback.</p></div></div>
+
+<div class="band soft"><div class="in"><h2>2027 month by month</h2><p id="fcp"></p><div class="ck"><input type="checkbox" id="kit" checked><label for="kit">Include the CNG kit cost in the running total</label></div>
+<svg id="fc" class="chart" role="img" aria-label="Cumulative cost by month in 2027"></svg>
+<div class="scroll"><table><thead><tr><th>Month</th><th>km</th><th>Litres</th><th>Premium</th><th>Super</th><th>CNG</th><th>EV</th></tr></thead><tbody id="mon"></tbody></table></div><p class="note">Months differ only by their number of days. The log covers October to December, so it can't show seasonal change yet.</p></div></div>
+
+<div class="band"><div class="in"><h2>Short trips: how long the tank lasts</h2><p id="stp"></p>
+<div class="two"><div><label for="tkm">Each trip: <span id="tkml"></span> km</label><input id="tkm" type="range" min="1" max="60" value="5"><label for="tn" style="margin-top:14px">Cold-start trips a day: <span id="tnl"></span></label><input id="tn" type="range" min="1" max="10" value="4">
+<div class="figs" style="grid-template-columns:1fr 1fr"><div><span class="n" id="s1"></span><span>days per tank, down to reserve</span></div><div><span class="n" id="s2"></span><span>km/L</span></div><div><span class="n" id="s3"></span><span>km per tank</span></div><div><span class="n" id="s4"></span><span>extra fuel vs your logged average</span></div></div></div>
+<div><h3>Kilometres per litre by trip length</h3><p class="note" id="sbn"></p><div id="sb"></div></div></div>
+<p class="note">Fixed daily fuel (cold starts, idling, traffic, air conditioning) comes from your log. The extra litres per additional cold start is an assumption you can change below. Trips under your logged range are an extrapolation.</p></div></div>
+
+<div class="band soft"><div class="in"><h2 id="logh"></h2><p>Each dot is one tank. The line is the model used everywhere on this page.</p><svg id="sc" class="chart" role="img" aria-label="km per litre against km per day"></svg>
+<div class="scroll"><table><thead><tr><th>Filled</th><th>km</th><th>Litres</th><th>km/L</th><th>L/100 km</th><th>TT$/km</th><th>km/day</th><th>Fuel burned</th></tr></thead><tbody id="log"></tbody></table></div></div></div>
+
+<div class="band"><div class="in"><h2 id="benh"></h2><table class="stack"><thead><tr><th>Vehicle</th><th>Basis</th><th>km/L</th><th>L/100 km</th><th>Your car vs it</th></tr></thead><tbody id="ben"></tbody></table><p class="note">The model year isn't in the sheet, so every Y11 version found is listed. Sources: goo-net, Nextage, autoc-one, carsensor, spectank, fastcarcheck, minkara, e-nenpi (read October 2026).</p></div></div>
+
+<div class="band soft"><div class="in"><h2>Assumptions you can change</h2><div class="asm" id="asm"></div><p class="note">Electricity uses T&TEC's residential rate (26, 32 and 37 cents by band, plus 12.5% VAT) and the surcharge passed in December 2026 for use above 2,000 kWh a cycle. It counts only what the car adds to your bill, on a 60-day cycle. T&TEC's rebate for small bills isn't included.</p>
+<h2 style="margin-top:36px">Add your Super data</h2><p>Copy the rows from Sheet1 in Google Sheets, header included, and paste them here. Once three clean tanks on Super (or Regular) are in, the page switches from assuming equal economy to your measured result.</p>
+<label for="paste">Rows from the sheet</label><textarea id="paste" placeholder="Date	Time	..."></textarea><div class="btn"><button id="load">Recalculate</button><button id="reset">Back to the 23 December data</button></div><p id="pm" role="status"></p><p class="note">TRI0001 fuel calculator, revision 2.0.1. Generated 2026-12-28T09:30:13-04:00. Fuel log to 23 December 2026.</p></div></div>
+
+<script>{
+const $=i=>document.getElementById(i),f=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),T=x=>'TT$'+f(x);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// date-time, odometer, litres, cost, grade (snapshot of the sheet, 2026-12-23)
+const D0=[["2026-10-04T17:53",192412,43.46,336.82],["2026-10-14T15:50",192831,42.103,326.3],["2026-10-21T16:58",193247,38.734,300.19],["2026-10-26T18:53",193690,37.249,288.68],["2026-10-30T18:06",194086,35.04,271.56],["2026-11-06T20:20",194528,40.374,312.9],["2026-11-15T18:03",195015,41.697,323.15],["2026-11-20T18:33",195545,42.641,330.47],["2026-11-29T17:56",196066,43.358,336.02],["2026-12-06T21:44",196520,43.83,339.68],["2026-12-12T09:32",197125,46.556,360.81],["2026-12-17T19:48",197510,36.123,279.95],["2026-12-23T18:47",198001,43.977,340.82]].map(r=>[...r,"Premium"]);
+const A=[["pp","Premium, TT$/L",7.75],["ps","Super, TT$/L",5.97],["pc","CNG, TT$ per litre-equivalent",1],["ck","CNG kit after tax credit, TT$",10500],["cs","Petrol still used on CNG, %",10],["ec","EV use, kWh/100 km",17.4],["el","EV charging loss, %",10],["eb","EV battery, usable kWh",46],["eh","Home use without the EV, kWh per 60 days",1000],["ex","Extra price of the EV, TT$",0],["tk","Petrol tank, L",50],["rs","Refill at, % of tank",25],["cc","Extra litres per cold start beyond 2 a day",0.1]];
+const sv=LS.get('tri_a')||{};
+$('asm').innerHTML=A.map(([k,l,v])=>`<div><label for="a_${k}">${l}</label><input id="a_${k}" type="number" step="any" min="0" value="${Number.isFinite(sv[k])?sv[k]:v}"></div>`).join('');
+const a=k=>{const v=parseFloat($('a_'+k).value);return Number.isFinite(v)&&v>=0?v:A.find(x=>x[0]===k)[2]};
+const t95=[0,12.71,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.16,2.145,2.131,2.12,2.11,2.101,2.093,2.086];
+const g=s=>/super|regular/i.test(s)?'Super':/prem/i.test(s)?'Premium':String(s||'Unknown');
+let M;
+function fit(R){const iv=[];for(let i=1;i<R.length;i++){const p=R[i-1],r=R[i],d=(new Date(r[0])-new Date(p[0]))/864e5,k=r[1]-p[1];if(!(d>0&&k>0&&r[2]>0))throw Error('Row dated '+r[0].slice(0,10)+' is out of order or has no distance');
+  const b=g(p[4]),pb=i>1?g(R[i-2][4]):b;iv.push({t:r[0],k,l:r[2],c:r[3],d,q:k/d,g:b===pb?b:pb+' + '+b})}
+ let P=iv.filter(x=>x.g==='Premium');if(P.length<4)P=iv;if(P.length<4)throw Error('At least five fill-ups are needed');
+ const X=P.map(v=>1/v.q),Y=P.map(v=>100*v.l/v.k),n=P.length,mx=X.reduce((s,v)=>s+v)/n,my=Y.reduce((s,v)=>s+v)/n,sx=X.reduce((s,v)=>s+(v-mx)**2,0),b=Math.max(0,X.reduce((s,v,i)=>s+(v-mx)*(Y[i]-my),0)/sx),A0=my-b*mx,s=Math.sqrt(Y.reduce((z,y,i)=>z+(y-A0-b*X[i])**2,0)/(n-2));
+ if(!(A0>0))throw Error('These rows do not give a usable fuel model');
+ const S=iv.filter(x=>x.g==='Super'),sr=S.length>=3?S.reduce((z,v)=>z+v.l,0)/S.reduce((z,v)=>z+(A0*v.k+b*v.d)/100,0):1,sf=sr>.7&&sr<1.4?sr:1;
+ const K=iv.reduce((z,v)=>z+v.k,0),L=iv.reduce((z,v)=>z+v.l,0),Z=iv.reduce((z,v)=>z+v.d,0);
+ M={iv,A0,B:b/100,n,mx,sx,s,odd:sf!==sr,t:t95[n-2]||2,sf,ns:S.length,K,L,q:K/Z,lo:Math.min(...iv.map(v=>v.q)),hi:Math.max(...iv.map(v=>v.q))}}
+const lpd=q=>M.A0*q/100+M.B, half=q=>q/100*M.t*M.s*Math.sqrt(1/M.n+(1/q-M.mx)**2/M.sx);
+function bill(k){const e=Math.min(k,400)*.26+Math.max(0,Math.min(k,1000)-400)*.32+Math.max(0,k-1000)*.37;let s=0;for(const[l,h,r]of[[2000,2700,.85],[2700,3000,1],[3000,3500,1.2],[3500,6000,1.4],[6000,1e9,1.7]])s+=Math.max(0,Math.min(k,h)-l)*r;return e*1.125+s}
+function opts(q,l=lpd(q)){const kw=q*a('ec')/100/(1-Math.min(a('el'),90)/100),h=a('eh'),c=a('cs')/100;
+ return{prem:{n:'Premium 95',u:l,U:'L',c:l*a('pp'),up:0},sup:{n:'Super 92',u:l*M.sf,U:'L',c:l*M.sf*a('ps'),up:0},cng:{n:'CNG',u:l,U:'L-eq',c:l*(1-c)*a('pc')+l*c*M.sf*a('ps'),up:a('ck')},ev:{n:'Electric',u:kw,U:'kWh',c:(bill(h+kw*60)-bill(h))/60,up:a('ex')}}}
+const O=['prem','sup','cng','ev'];
+let q=70;
+function line(svg,{X,Y,x0,x1,y0,y1,xt,yt,body}){const w=svg.clientWidth||600,h=330,l=58,r=w<520?14:120,tp=16,b=34,x=v=>l+(v-x0)/(x1-x0)*(w-l-r),y=v=>h-b-(v-y0)/(y1-y0)*(h-tp-b);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=yt.map(v=>`<path d="M${l} ${y(v)}H${w-r}" stroke="var(--rule)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${Y(v)}</text>`).join('')+xt.map(v=>`<text x="${x(v)}" y="${h-10}" text-anchor="middle" font-size="13" fill="var(--mut)">${X(v)}</text>`).join('')+body(x,y,w,r)}
+const step=m=>{const p=10**Math.floor(Math.log10(m/4||1));return[1,2,2.5,5,10].map(z=>z*p).find(z=>m/z<=5)};
+const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],md=[31,28,31,30,31,30,31,31,30,31,30,31];
+function draw(){const o=opts(q),fu=$('fuel').value,s=o[fu],use=a('tk')*(1-Math.min(a('rs'),95)/100),yr=365,ev=fu==='ev';
+ $('rl').textContent=f(q,q%1?1:0);
+ const dpt=ev?a('eb')*.8/(q*a('ec')/100):use/(fu==='sup'?s.u:lpd(q));
+ $('head').textContent=`${f(q*yr)} km a year needs about ${f(s.u*yr)} ${ev?'kWh':fu==='cng'?'litre-equivalents':'litres'}`;
+ $('f1').textContent=f(s.u*yr);$('f1l').textContent=ev?'kWh from the wall':'litres, give or take '+f(half(q)*yr);
+ $('f2').textContent=T(s.c*yr);
+ if(fu==='cng'){$('f3').textContent=f(q/lpd(q),1);$('f3l').textContent='km per litre-equivalent';$('f4').textContent=T(s.c*30.4);$('f4l').textContent='a month'}
+ else{$('f3').textContent=f(yr/dpt);$('f3l').textContent=ev?'charges, using 80% of the battery':'fill-ups at '+f(a('rs'))+'% left';$('f4').textContent=f(dpt,1);$('f4l').textContent='days between '+(ev?'charges':'fill-ups')}
+ const pc=ev?.8:1-a('rs')/100;$('tk').setAttribute('width',222*pc);$('tkt').textContent=fu==='cng'?'CNG: range depends on the cylinder':`${f(dpt*q)} km per ${ev?'charge':'fill'}`;
+ $('warn').textContent=q<M.lo-1||q>M.hi+1?`Your log covers ${f(M.lo)} to ${f(M.hi)} km a day, so this distance is an extrapolation.`:`Your logged average is ${f(M.q,1)} km a day at ${f(M.K/M.L,2)} km/L.`;
+ const mx=Math.max(...O.map(k=>o[k].c));
+ $('bars').innerHTML=O.map(k=>`<div class="bar"><span>${o[k].n}</span><i style="width:${100*o[k].c/mx}%;background:var(--${k})"></i><b>${T(o[k].c*yr)}</b></div>`).join('');
+ $('cmp').innerHTML=O.map(k=>{const v=o[k],sa=(o.prem.c-v.c)*yr;return`<tr><td>${v.n}</td><td>${f(v.u*yr)} ${v.U}</td><td>${f(v.c/q,3)}</td><td>${T(v.c*yr)}</td><td>${k==='prem'?'–':T(sa)}</td><td>${v.up?T(v.up):k==='ev'?'not set':'none'}</td><td>${v.up?sa>0?f(v.up/sa*12)+' months':'never':'–'}</td></tr>`}).join('');
+ $('supn').textContent=M.odd?'The Super tanks differ from Premium by an implausible amount, so equal economy is assumed. Check those rows.':M.ns>=3?`Super is based on ${M.ns} of your own tanks: it used ${f(Math.abs(M.sf-1)*100,1)}% ${M.sf>1?'more':'less'} fuel than Premium for the same driving.`:'Super is assumed to give the same km/L as Premium until you have logged three clean tanks on it.';
+ $('fcp').textContent=`At ${f(q,q%1?1:0)} km a day: Premium ${T(o.prem.c*yr)}, Super ${T(o.sup.c*yr)}, CNG ${T(o.cng.c*yr)} plus the kit, electric ${T(o.ev.c*yr)}.`;
+ const kit=$('kit').checked,cu=O.map(k=>{let z=k==='cng'&&kit?a('ck'):0;const r=[z];md.forEach(d=>r.push(z+=o[k].c*d));return r}),top=Math.max(...cu.flat()),st=step(top),yt=[];for(let v=0;v<=top+st*.6;v+=st)yt.push(v);
+ line($('fc'),{X:v=>mo[v-1],Y:v=>f(v),x0:0,x1:12,y0:0,y1:Math.max(top,yt[yt.length-1]),xt:($('fc').clientWidth<520?[2,5,8,11]:[1,2,3,4,5,6,7,8,9,10,11,12]),yt,body:(x,y,w,r)=>{let ly=O.map((k,i)=>({k,y:y(cu[i][12])})).sort((m,n)=>m.y-n.y);ly.forEach((v,i)=>{if(i&&v.y<ly[i-1].y+18)v.y=ly[i-1].y+18});const ov=ly[3].y-300;if(ov>0)for(let i=3,m=300;i>=0;i--){ly[i].y=Math.min(ly[i].y,m);m=ly[i].y-18}
+  return O.map((k,i)=>`<path d="M${cu[i].map((v,j)=>x(j)+' '+y(v)).join('L')}" fill="none" stroke="var(--${k})" stroke-width="3"/>`).join('')+ly.map(v=>r>50?`<text x="${w-r+8}" y="${v.y+5}" font-size="14" font-weight="600" fill="var(--${v.k})">${o[v.k].n}</text>`:`<text x="${w-r-4}" y="${v.y-7}" text-anchor="end" font-size="13" font-weight="600" fill="var(--${v.k})" stroke="var(--soft)" stroke-width="4" paint-order="stroke">${o[v.k].n}</text>`).join('')}});
+ $('mon').innerHTML=mo.map((m,i)=>`<tr><td>${m}</td><td>${f(q*md[i])}</td><td>${f(o.prem.u*md[i])}</td>${O.map(k=>`<td>${f(o[k].c*md[i])}</td>`).join('')}</tr>`).join('')+`<tr><td><b>2027</b></td><td>${f(q*365)}</td><td>${f(o.prem.u*365)}</td>${O.map(k=>`<td><b>${f(o[k].c*365)}</b></td>`).join('')}</tr>`;
+ // short trips
+ const tk=+$('tkm').value,tn=+$('tn').value,sl=(d,n)=>lpd(d*n)+a('cc')*Math.max(0,n-2),L=sl(tk,tn),kl=tk*tn/L,av=M.K/M.L;
+ $('tkml').textContent=tk;$('tnl').textContent=tn;$('s1').textContent=f(use/L,1);$('s2').textContent=f(kl,1);$('s3').textContent=f(use*kl);$('s4').textContent=(av/kl>=1?'+':'−')+f(Math.abs(av/kl-1)*100)+'%';
+ $('stp').textContent=`${tn} trip${tn>1?'s':''} of ${tk} km is ${tk*tn} km a day. A ${f(use,1)} L fill lasts about ${f(use/L,1)} days and ${f(use*kl)} km, against ${f(use*av)} km at your logged average.`;
+ $('sbn').textContent=`With ${tn} trip${tn>1?'s':''} a day`;const E=[2,5,10,20,30,50].map(d=>[d,d*tn/sl(d,tn),use/sl(d,tn)]),em=Math.max(...E.map(e=>e[1]));
+ $('sb').innerHTML=E.map(e=>`<div class="bar"><span>${e[0]} km</span><i style="width:${100*e[1]/em}%;background:var(--sup)"></i><b>${f(e[1],1)} km/L</b></div>`).join('')+`<p class="note">Days per tank: ${E.map(e=>e[0]+' km, '+f(e[2],1)).join('; ')}.</p>`;
+ // log
+ $('logh').textContent=`Longer days give better economy: ${M.iv.length} tanks, ${f(M.K)} km`;
+ const W=M.iv,qx=Math.max(120,M.hi*1.05),ys=W.map(v=>v.k/v.l),yl=Math.floor(Math.min(...ys)-1),yh=Math.ceil(Math.max(...ys)+.5),yy=[];for(let v=yl;v<=yh;v++)yy.push(v);
+ line($('sc'),{X:v=>v+' km/day',Y:v=>v+' km/L',x0:30,x1:qx,y0:yl,y1:yh,xt:$('sc').clientWidth<520?[50,100]:[40,60,80,100,120].filter(v=>v<=qx),yt:yy,body:(x,y)=>{const p=[];for(let d=34;d<=qx;d+=2)if(d/lpd(d)>=yl)p.push(x(d)+' '+y(d/lpd(d)));return`<path d="M${p.join('L')}" fill="none" stroke="var(--sup)" stroke-width="3"/>`+W.map(v=>`<circle cx="${x(v.q)}" cy="${y(v.k/v.l)}" r="6" fill="var(--${v.g==='Super'?'cng':'prem'})" stroke="var(--soft)" stroke-width="2"><title>${esc(v.t.slice(0,10))}: ${f(v.k/v.l,2)} km/L</title></circle>`).join('')}});
+ $('log').innerHTML=W.map(v=>`<tr><td>${esc(v.t.replace('T',' '))}</td><td>${f(v.k)}</td><td>${f(v.l,2)}</td><td>${f(v.k/v.l,2)}</td><td>${f(100*v.l/v.k,2)}</td><td>${f(v.c/v.k,3)}</td><td>${f(v.q)}</td><td>${esc(v.g)}</td></tr>`).join('');
+ const me=M.K/M.L;$('benh').textContent=`Against other Y11 cars, ${f(me,2)} km/L is normal`;
+ $('ben').innerHTML=[["AD Van 1.5 automatic, 2002–05","Official 10-15 test",15.4],["AD Van 1.5 manual, 2002–05","Official 10-15 test",16.6],["AD Van 1.5 VE automatic, 1999","Official 10-15 test",14.8],["AD Van 1.3 automatic, 1999","Official 10-15 test",14],["Wingroad 1.5 S automatic, 2004","Official 10-15 test",16],["Wingroad 1.5 automatic, city","Spec database",100/9.8],["AD Van, all generations, 1,358 fills","Owners in Japan",11.14],["AD Van 1.5 manual, 2004","One owner, 10 fills",11.09],["AD Van 1.5 automatic, 2004","One owner, rarely in overdrive",8.65],["70% of the 1.5 automatic's rating","Usual real-world rule",10.78]].map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td><td>${f(b[2],2)}</td><td>${f(100/b[2],2)}</td><td>${f(100*me/b[2])}%</td></tr>`).join('')}
+function setq(v,src){q=Math.max(1,Math.min(1000,v));if(src!=='d')$('dist').value=+(q*$('unit').value).toFixed(1);if(src!=='r')$('rng').value=q;draw();LS.set('tri_q',q)}
+$('dist').oninput=()=>{const v=parseFloat($('dist').value);if(v>0)setq(v/$('unit').value,'d')};
+$('unit').onchange=()=>{$('dist').value=+(q*$('unit').value).toFixed(1)};
+$('rng').oninput=()=>setq(+$('rng').value,'r');
+for(const i of['fuel','kit','tkm','tn'])$(i).oninput=draw;
+$('asm').oninput=()=>{LS.set('tri_a',Object.fromEntries(A.map(([k])=>[k,a(k)])));draw()};
+function parse(s){const ln=s.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t').map(c=>c.trim())),h=ln[0].map(x=>x.toLowerCase()),ix=r=>h.findIndex(x=>r.test(x)),c={d:ix(/^date/),t:ix(/^time/),o:ix(/mil(e)?age at/),l:ix(/quantity/),c:ix(/fuel cost/),g:ix(/fuel type/),u:ix(/full fill/)};
+ if([c.d,c.o,c.l,c.c,c.g].some(v=>v<0))throw Error("The header row wasn't found. Copy from cell A1 so the column names are included");
+ const nm=x=>parseFloat(String(x).replace(/[^\d.]/g,''));let add=0,addc=0;const R=[];
+ for(const r of ln.slice(1)){const m=/^(\d{4})[\/-](\d+)[\/-](\d+)/.exec(r[c.d]||'');if(!m||!(nm(r[c.l])>0))continue;if(c.u>=0&&/^n/i.test(r[c.u]||'')){add+=nm(r[c.l]);addc+=nm(r[c.c]);continue}
+  const tm=/(\d+):(\d+)/.exec(r[c.t]||'')||[0,12,0],z=v=>String(v).padStart(2,'0');R.push([`${m[1]}-${z(m[2])}-${z(m[3])}T${z(tm[1])}:${z(tm[2])}`,nm(r[c.o]),nm(r[c.l])+add,nm(r[c.c])+addc,r[c.g]]);add=addc=0}
+ return R}
+$('load').onclick=()=>{const old=M;try{const R=parse($('paste').value);fit(R);LS.set('tri_r',R);draw();$('pm').textContent=`Loaded ${R.length} fill-ups. ${M.ns} clean tank${M.ns===1?'':'s'} on Super so far.`}catch(e){M=old;$('pm').textContent=e.message+'. Nothing was changed.'}};
+$('reset').onclick=()=>{LS.del('tri_r');fit(D0);draw();$('pm').textContent='Using the 23 December 2026 data.'};
+try{fit(LS.get('tri_r')||D0)}catch(e){fit(D0)}
+setq(LS.get('tri_q')||+M.q.toFixed(1));
+const ro=new ResizeObserver(()=>draw());ro.observe($('fc'));
+}</script>
+</body>
+</html>
+<!-- ISO-8601 timestamp (end): 2026-12-28T09:30:13-04:00 -->
