@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Created: 2026-12-18T22:45:00-04:00 | v1.0 | Prepared for Wandering Cloud -->
+<!-- Version history: v1.0 2026-12-18 initial interactive BOM with cart totaliser and NAT warning -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UniFi SD-WAN Remote Site BOM — Wandering Cloud</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--fg:#e6e9ec;--mute:#8b96a3;--acc:#3b9eff;--warn:#f5a524;--ok:#2fbf71;--line:#2a333d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--fg);padding:24px;max-width:1200px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin-bottom:20px}
+.warn{border-left:4px solid var(--warn);background:#2a2214;padding:12px 16px;border-radius:6px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{cursor:pointer;user-select:none;background:#212a33;font-size:13px;color:var(--mute)}th:hover{color:var(--fg)}
+tr.sel{background:#16304a}.tag{font-size:11px;padding:2px 7px;border-radius:10px;background:#2a333d;white-space:nowrap}
+.tag.rec{background:#16402a;color:var(--ok)}.tag.opt{color:var(--mute)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+button.ghost{background:#2a333d}.total{font-size:20px;font-weight:700;margin-left:auto;align-self:center}
+input[type=number]{width:52px;background:#0f1419;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:3px}
+.foot{color:var(--mute);font-size:12px;margin-top:20px}
+</style></head><body>
+<h1>UniFi SD-WAN Remote Site + IoT Wi-Fi — Bill of Materials</h1>
+<div class="sub">Prepared for Wandering Cloud · Hub: UDM SE · Remote ISPs: Starlink / Amplia · 2026-12-18T22:45:00-04:00</div>
+<div class="warn"><b>NAT warning:</b> Site Magic needs at least one gateway on a public IP that the internet can reach. The UDM SE can be the hub. If both sites stay behind NAT/CGNAT, the tunnel will not form. Pass the public IP through to the UDM SE, get a public/static IP from Amplia or Starlink, or use a VPS WireGuard hub.</div>
+<div class="bar">
+<button onclick="bundle(['UX7'])">Bundle A · $199</button>
+<button onclick="bundle(['UCG-Ultra','U7-Lite','PoE'])">Bundle B · $247</button>
+<button onclick="bundle(['UDR7'])">Bundle C · $279 (recommended)</button>
+<button onclick="bundle(['UCG-Max','U7-LR','PoE'])">Bundle D · $377</button>
+<button class="ghost" onclick="bundle([])">Clear</button>
+<div class="total">Total: <span id="tot">$0</span></div>
+</div>
+<table id="t"><thead><tr>
+<th>Pick</th><th>Qty</th><th onclick="sortBy(2)">Rank ▲▼</th><th onclick="sortBy(3)">Device</th><th>SKU</th><th onclick="sortBy(5)">Price (USD) ▲▼</th><th>Role</th><th>Status</th><th>Notes</th>
+</tr></thead><tbody></tbody></table>
+<div class="foot">US Store list prices, Dec 2026, before shipping, T&amp;T duty and VAT. Items marked ≈ are estimates. Click column headers to sort. Pick items or a bundle to total the cost.</div>
+<script>
+// Data model: [id, rank, name, sku, price, role, status, notes]
+const D=[
+['PoE',1,'2.5G PoE+ Adapter (30W)','U-PoE-at-2.5G',19,'Powers the AP from a gateway without PoE','req','Needed with UCG-Ultra/Max + AP'],
+['SLE',2,'Starlink Ethernet Adapter ≈','Starlink',32,'Wired WAN from Starlink Gen 3','opt','Only if the kit has no Ethernet port; use Bypass mode'],
+['5G',3,'UniFi 5G ISP Failover','UniFi 5G',109,'Cellular backup WAN','opt','$99–119; check T&T band support'],
+['CS',4,'CyberSecure (per year)','Subscription',99,'IPS threat signatures','opt','Annual'],
+['U7-Lite',5,'Access Point U7 Lite','U7-Lite',99,'Wi-Fi 7 AP for IoT SSID','rec','2.5 GbE, PoE+, 2.4 GHz for IoT'],
+['UCG-Ultra',6,'Cloud Gateway Ultra','UCG-Ultra',129,'Spoke gateway','rec','Multi-WAN, 1 Gbps IPS, no PoE/Wi-Fi'],
+['U6+',7,'Access Point U6+','U6+',129,'Wi-Fi 6 AP','alt','Often out of stock'],
+['U7-LR',8,'Access Point U7 Long-Range','U7-LR',159,'Wi-Fi 7 AP, wider coverage','alt','Large house / outdoor IoT'],
+['U6-Pro',9,'Access Point U6 Pro','U6-Pro',159,'Wi-Fi 6 AP','alt','GbE uplink'],
+['U7-Pro',10,'Access Point U7 Pro','U7-Pro',189,'Tri-band Wi-Fi 7 AP','alt','More than IoT devices need'],
+['UX7',11,'UniFi Express 7','UX7',199,'Gateway + Wi-Fi 7 in one','rec','Effectively single WAN'],
+['UCG-Max',12,'Cloud Gateway Max','UCG-Max',199,'Spoke gateway','alt','5×2.5 GbE, 2.3 Gbps IPS'],
+['UDR7',13,'Dream Router 7','UDR7',279,'Gateway + Wi-Fi 7 + PoE','rec','Best overall fit; PoE port for a second AP'],
+['UCG-Fiber',14,'Cloud Gateway Fiber','UCG-Fiber',279,'Spoke gateway','alt','Overkill for these ISPs']];
+const lbl={req:'Required*',rec:'Recommended',alt:'Alternative',opt:'Optional'};
+const tb=document.querySelector('#t tbody');let dir={};
+// Render rows from the data model
+function render(){tb.innerHTML=D.map(r=>`<tr data-id="${r[0]}"><td><input type=checkbox onchange="calc()"></td><td><input type=number min=1 value=1 onchange="calc()"></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>$${r[4]}</td><td>${r[5]}</td><td><span class="tag ${r[6]=='rec'?'rec':r[6]=='opt'?'opt':''}">${lbl[r[6]]}</span></td><td>${r[7]}</td></tr>`).join('');}
+// Sum the price × quantity of every ticked row
+function calc(){let s=0;tb.querySelectorAll('tr').forEach(tr=>{const c=tr.querySelector('input[type=checkbox]');tr.classList.toggle('sel',c.checked);if(c.checked){const r=D.find(x=>x[0]==tr.dataset.id);s+=r[4]*(+tr.querySelector('input[type=number]').value||1)}});document.getElementById('tot').textContent='$'+s.toLocaleString();}
+// Tick the items in a preset bundle
+function bundle(ids){tb.querySelectorAll('tr').forEach(tr=>{tr.querySelector('input[type=checkbox]').checked=ids.includes(tr.dataset.id);tr.querySelector('input[type=number]').value=1});calc();}
+// Sort by column index (2=rank,3=name,5=price), switching direction on each click
+function sortBy(c){const k={2:1,3:2,5:4}[c];dir[c]=!dir[c];const st={};tb.querySelectorAll('tr').forEach(tr=>st[tr.dataset.id]=[tr.querySelector('input[type=checkbox]').checked,tr.querySelector('input[type=number]').value]);D.sort((a,b)=>(a[k]>b[k]?1:a[k]<b[k]?-1:0)*(dir[c]?1:-1));render();tb.querySelectorAll('tr').forEach(tr=>{const v=st[tr.dataset.id];tr.querySelector('input[type=checkbox]').checked=v[0];tr.querySelector('input[type=number]').value=v[1]});calc();}
+render();
+</script>
+<!-- End: 2026-12-18T22:45:00-04:00 | v1.0 -->
+</body></html>

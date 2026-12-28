@@ -2,10 +2,11 @@
 <!-- ======================================================================
   File    : index.html (site home page and table of contents)
   Author  : Claude, for Wandering Cloud
-  Version : 1.0.0
-  START   : 2026-12-28T09:13:47-04:00
+  Version : 1.1.0
+  START   : 2026-12-28T09:25:00-04:00
   History :
     1.0.0  2026-12-28T09:13:47-04:00  First release: purpose, contents, Meteor shower orbits
+    1.1.0  2026-12-28T09:25:00-04:00  Added UniFi SD-WAN + overlay VPN bill of materials; purpose now covers network-planning tools
   To add a project: copy one <article> block and add one line to the <ol>.
 ====================================================================== -->
 <html lang="en">
@@ -13,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Illustrations and demos</title>
-<meta name="description" content="Interactive illustrations and demos by Wandering Cloud that make scientific and technical ideas easier to see.">
+<meta name="description" content="Interactive illustrations, demos and planning tools by Wandering Cloud that make scientific, technical and network-engineering ideas easier to see and work with.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap">
 <style>
 /* Colours for light and dark */
@@ -46,7 +47,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
 <!-- Purpose of the site -->
 <header>
   <h1>Illustrations and demos</h1>
-  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see. Each one runs in your browser, with nothing to install.</p>
+  <p>Interactive pages by Wandering Cloud that make scientific and technical ideas easier to see, plus hands-on planning tools from real network-engineering projects. Each one runs in your browser, with nothing to install.</p>
 </header>
 <main>
   <!-- Table of contents: one line per project -->
@@ -54,6 +55,7 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
     <h2 id="toc">Table of contents</h2>
     <ol>
       <li><a href="#meteor-shower-orbits">Meteor shower orbits</a>: Earth’s orbit and the 12 debris streams behind the main annual meteor showers</li>
+      <li><a href="#unifi-sdwan-bom">UniFi SD-WAN and overlay VPN bill of materials</a>: costed parts list and bundles for linking two sites behind Starlink CGNAT, with an IoT Wi-Fi network at the remote site</li>
     </ol>
   </nav>
   <!-- Project: Meteor shower orbits -->
@@ -67,10 +69,21 @@ footer{border-top:1px solid var(--line);padding:22px max(16px,5vw) 40px;color:va
       <p class="meta">Version 1.0.0, 28 December 2026<br>Archive: <a href="archive/meteor-shower-orbits/meteor-shower-orbits_2026-12-28T09-12-00_v1.0.0.html">v1.0.0</a></p>
     </div>
   </article>
+  <!-- Project: UniFi SD-WAN and overlay VPN bill of materials -->
+  <article id="unifi-sdwan-bom">
+    <a href="unifi-sdwan-bom/"><img src="unifi-sdwan-bom/preview.jpg" width="938" height="646" alt="Dark table of networking parts with bundle buttons, a running total of $433 and ticked rows for a Dream Router 7 and Raspberry Pi kits"></a>
+    <div>
+      <h3>UniFi SD-WAN and overlay VPN bill of materials</h3>
+      <p>A costed parts list for linking a UniFi Dream Machine SE site to a remote site with an IoT Wi-Fi network, when both are behind NAT and Starlink’s carrier-grade NAT stops UniFi Site Magic from working.</p>
+      <p>It covers 30 items from UniFi gateways and access points to Raspberry Pi and Banana Pi boards running Tailscale or ZeroTier. You can filter by category, sort by price, pick one of eight ready-made bundles or tick your own items for a running total, and export your selection as CSV. Prices are US list prices from December 2026.</p>
+      <a class="open" href="unifi-sdwan-bom/">Open the parts list</a>
+      <p class="meta">Version 1.1.0, 19 December 2026<br>Archive: <a href="archive/unifi-sdwan-bom/unifi-sdwan-bom_2026-12-18T22-45-00_v1.0.0.html">v1.0.0</a> · <a href="archive/unifi-sdwan-bom/unifi-sdwan-bom_2026-12-19T09-18-00_v1.1.0.html">v1.1.0</a></p>
+    </div>
+  </article>
 </main>
 <footer>Source and earlier versions are in the <a href="https://github.com/wanderingcloudclaudeai/illustrations-and-demos">GitHub repository</a>.</footer>
 </body>
 </html>
 <!-- ======================================================================
-  END     : 2026-12-28T09:13:47-04:00   Version 1.0.0
+  END     : 2026-12-28T09:25:00-04:00   Version 1.1.0
 ====================================================================== -->
